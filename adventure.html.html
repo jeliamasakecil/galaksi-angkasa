@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#303477">
+<title>Adventure World</title>
+<style>
+:root{--indigo:#303477;--purple:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--gold:#FFD36B;--deep:#14163f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0c0e2b;overflow:hidden;font-family:"Trebuchet MS",Nunito,ui-rounded,system-ui,sans-serif;color:#fff}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+#stage{position:relative;width:min(100vw,520px);height:100dvh;margin:0 auto;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#4a3d93,var(--indigo) 35%,var(--deep))}
+.neb{position:absolute;border-radius:50%;filter:blur(38px);opacity:.5;animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translate(8%,6%) scale(1.12)}}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.scr{position:absolute;inset:0;display:none;flex-direction:column}
+.scr.on{display:flex}
+.hd{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 8px;position:relative;z-index:2}
+.hd h1{flex:1;font-size:clamp(17px,5vw,23px);font-weight:900;text-shadow:0 2px 10px #000a;line-height:1.15}
+.rb{width:52px;height:52px;flex:none;border-radius:50%;font-size:24px;background:#ffffff22;border:2px solid #ffffff66}
+.rb:active{transform:scale(.88)}
+.sc{flex:1;overflow-y:auto;padding:6px 14px calc(24px + env(safe-area-inset-bottom));position:relative}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tc{position:relative;aspect-ratio:1/1.05;border-radius:24px;overflow:hidden;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background-size:cover;background-position:center;box-shadow:0 6px 16px #0006;border:3px solid #ffffff55}
+.tc .e{position:absolute;top:12%;left:0;right:0;text-align:center;font-size:clamp(44px,15vw,70px);filter:drop-shadow(0 4px 6px #0006)}
+.tc b{position:relative;font-size:clamp(13px,3.8vw,16px);line-height:1.15;background:#0006;padding:6px 8px;border-radius:12px;text-shadow:0 1px 4px #000}
+.tc.lock{filter:saturate(.3) brightness(.65)}
+.tc .k{position:absolute;top:8px;right:10px;font-size:22px}
+.tc.open{border-color:var(--gold);animation:pl 2.4s infinite}
+@keyframes pl{50%{box-shadow:0 0 22px 4px #ffd36b99}}
+.lvl{background:#ffffff1a;border:2px solid #ffffff33;border-radius:22px;padding:12px;margin-bottom:12px}
+.lvl h2{font-size:clamp(15px,4.4vw,18px);margin-bottom:8px;text-shadow:0 2px 6px #000a}
+.lvl .r{display:flex;gap:8px}
+.lvl.bd{text-align:center;font-size:20px;font-weight:900;background:var(--gold);color:#3b2a00}
+.ms{flex:1;min-height:64px;border-radius:18px;font-size:22px;font-weight:900;background:#ffffff2a;border:2px solid #fff6}
+.ms:active{transform:scale(.94)}
+.ms.cur{background:var(--gold);color:#3b2a00;animation:pl 2s infinite}
+.ms.lk{opacity:.45}
+#pts{font-weight:900;font-size:18px}
+#box{flex:1;position:relative;padding:4px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.sp{text-align:center;font-size:clamp(16px,4.8vw,21px);font-weight:900;text-shadow:0 2px 8px #000a;padding:4px}
+.pool{flex:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center}
+.it{width:64px;height:64px;border-radius:18px;background:#fff;color:var(--indigo);display:grid;place-items:center;font-size:36px;touch-action:none;box-shadow:0 4px 0 #0004;user-select:none}
+.it.drag{position:relative;z-index:9}
+.tgs{display:flex;gap:8px}
+.tg{flex:1;min-height:130px;border-radius:20px;border:3px dashed var(--mint);background:#ffffff1a;display:flex;flex-wrap:wrap;gap:4px;padding:6px;justify-content:center;align-content:flex-start}
+.tl{width:100%;text-align:center;font-size:15px;font-weight:900;line-height:1.2}
+.tl.g{font-size:34px}
+.tg .it{width:38px;height:38px;font-size:22px;box-shadow:none;border-radius:12px}
+.row{display:flex;gap:8px;justify-content:center}
+.cell{width:21vw;max-width:92px;aspect-ratio:1;border-radius:20px;background:#ffffff26;display:grid;place-items:center;font-size:clamp(30px,10vw,46px)}
+.cell.q{border:3px dashed var(--gold)}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opt{min-height:88px;flex:1;min-width:28%;border-radius:22px;background:#fff;color:var(--indigo);font-size:30px;font-weight:900;line-height:1.2;box-shadow:0 6px 0 #0004}
+.opt:active{transform:translateY(5px)}
+.opt.good{background:var(--mint)}
+.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hud{text-align:center;font-weight:900;font-size:18px}
+.lanes{position:relative;flex:1;border-radius:22px;overflow:hidden;background:linear-gradient(90deg,#0003 33.3%,#fff1 33.3% 66.6%,#0003 66.6%);border:3px solid #fff4;touch-action:none}
+.ply{position:absolute;bottom:12px;width:33%;text-align:center;font-size:46px;transform:translateX(-50%);transition:left .12s}
+.fo{position:absolute;top:0;width:33.3%;text-align:center;font-size:40px}
+.hg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;flex:1}
+.sp5{width:28%;aspect-ratio:1;border-radius:20px;background:#ffffff26;font-size:44px;display:grid;place-items:center}
+.hg.s4 .sp5{width:21%;font-size:32px;border-radius:16px}
+.sp5.ok{background:var(--mint)}
+.ref{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;background:#fff2;border-radius:16px;padding:8px;font-size:28px}
+.gd{display:flex;gap:8px}
+.g1{flex:1;text-align:center;border-radius:18px;padding:10px 4px;background:#ffffff22;font-weight:900;font-size:13px;border:3px solid transparent}
+.g1 i{display:block;font-style:normal;font-size:38px}
+.g1.look{border-color:#ff5d5d;background:#ff5d5d44}
+.g1.away{border-color:var(--mint)}
+.g1.cur{outline:3px solid var(--gold)}
+.bar{position:relative;height:18px;border-radius:9px;background:#0006;margin:34px 10px 0}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--gold)}
+.bar span{position:absolute;top:-34px;font-size:30px;transform:translateX(-50%)}
+.hold{margin-top:auto;min-height:100px;border-radius:30px;font-size:24px;font-weight:900;background:linear-gradient(180deg,#bff5e8,var(--mint) 60%,#3fb79f);color:#05423a;box-shadow:0 8px 0 #1f7566;touch-action:none;user-select:none}
+.hold.h{transform:translateY(6px);box-shadow:0 2px 0 #1f7566}
+.tr{position:relative;flex:1;border-radius:22px;background:#ffffff14;border:3px solid #fff4;touch-action:none}
+.tr svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nd{position:absolute;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;color:var(--indigo);display:grid;place-items:center;font-weight:900;font-size:24px}
+.nd.lit{background:var(--gold);box-shadow:0 0 18px var(--gold)}
+#modal{position:absolute;inset:0;z-index:30;display:none;place-items:center;background:#0a0c2299;padding:20px}
+#modal.on{display:grid}
+.card{width:100%;max-width:400px;padding:22px 20px 20px;border-radius:30px;text-align:center;color:var(--indigo);background:#fff;box-shadow:0 14px 40px #000a;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.card .big{font-size:54px}
+.card h3{font-size:22px;margin:4px 0}
+.card p{font-size:clamp(15px,4.3vw,18px);line-height:1.45;font-weight:700;margin:8px 0}
+.card p.in{color:var(--purple)}
+.card #mb{margin-top:8px;min-height:60px;padding:0 36px;border-radius:32px;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--purple),var(--indigo));box-shadow:0 6px 0 #1b1d52}
+.card #mb:active{transform:translateY(5px);box-shadow:0 1px 0 #1b1d52}
+.card .sy{width:52px;height:52px;border-radius:50%;background:#eceaff;font-size:24px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#toast{position:absolute;left:14px;right:14px;top:78px;z-index:40;padding:12px 14px;border-radius:20px;background:#fff;color:var(--indigo);font-weight:900;text-align:center;font-size:17px;box-shadow:0 8px 20px #0007;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="space"></div>
+  <section class="scr on" id="menu">
+    <header class="hd"><button class="rb" id="bk0" aria-label="Kembali">⬅️</button><h1>Adventure World<br>Pilih petualanganmu!</h1></header>
+    <div class="sc"><div class="grid" id="grid"></div></div>
+  </section>
+  <section class="scr" id="levels">
+    <header class="hd"><button class="rb" id="bk1" aria-label="Kembali">⬅️</button><h1>GALAKSI 6<br>Misi Menyelamatkan Planet</h1><span id="pts"></span></header>
+    <div class="sc" id="lv"></div>
+  </section>
+  <section class="scr" id="play">
+    <header class="hd"><button class="rb" id="bk2" aria-label="Kembali">⬅️</button><h1 id="mt"></h1><button class="rb" id="hintb" aria-label="Petunjuk">💡</button></header>
+    <div id="box"></div>
+  </section>
+  <div id="modal"><div class="card" id="card"></div></div>
+  <div id="toast"></div>
+</div>
+<script>
+/* ===== PENGATURAN: gambar kartu tema =====
+   Upload ke folder assets dengan nama: tema-galaksi6.webp, tema-dino.webp, tema-ocean.webp, dst.
+   (id tema ada di daftar TH di bawah). Kalau belum ada, dipakai gradasi + emoji. */
+var HOME = "index.html";
+/* id, judul, emoji, warna1, warna2 */
+var TH = [
+ ["galaksi6","GALAKSI 6","🚀","#4a3d93","#7951A8"],["dino","DINO GUARDIAN","🦖","#2f8f4e","#9ad65a"],
+ ["ocean","OCEAN MYSTERY","🐙","#1f6fb2","#3ec6d8"],["kitchen","MAGIC KITCHEN","🍳","#e07a2f","#ffd36b"],
+ ["candy","CANDY KINGDOM","🍭","#c2438a","#F18AB8"],["jungle","JUNGLE QUEST","🌴","#1f7a46","#6fcf63"],
+ ["express","THE MAGIC EXPRESS","🚂","#5b3fa0","#ff9e7a"],["mermaid","MERMAID KINGDOM","🧜‍♀️","#2a8f9c","#8FE3CE"],
+ ["farm","GIANT FARM","🥕","#8a6a2a","#e6c75a"],["icecream","ICE CREAM PLANET","🍦","#8e6cd8","#F18AB8"],
+ ["bug","BUG KINGDOM","🐞","#4a7a2a","#c4d95a"],["balloon","BALLOON ADVENTURE","🎈","#3a7fd0","#ffb26b"]
+];
+var OPEN = {galaksi6:1}; /* tema yang sudah terbuka */
+
+var $=function(s,r){return(r||document).querySelector(s)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+var SV={done:0,pts:0};try{var _s=JSON.parse(localStorage.getItem("gpa-g6"));if(_s)SV=_s}catch(e){}
+function save(){try{localStorage.setItem("gpa-g6",JSON.stringify(SV))}catch(e){}}
+var ac,muted=false;try{muted=localStorage.getItem("gpa-mute")=="1"}catch(e){}
+function blip(a){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();a.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="id-ID";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* latar */
+var sp=$("#space");sp.innerHTML='<i class="neb" style="width:70%;aspect-ratio:1;left:-20%;top:8%;background:#7951A8"></i><i class="neb" style="width:60%;aspect-ratio:1;right:-25%;top:50%;background:#2d8f9c;animation-delay:-6s"></i>';
+for(var s=0;s<40;s++){var st=el("i","star");st.style.left=Math.random()*100+"%";st.style.top=Math.random()*100+"%";st.style.animationDelay=Math.random()*3+"s";sp.append(st)}
+
+/* ===== MENU 12 TEMA ===== */
+var grid=$("#grid");
+TH.forEach(function(t){
+  var o=OPEN[t[0]],b=el("button","tc "+(o?"open":"lock"),'<span class="e">'+t[2]+'</span>'+(o?"":'<span class="k">🔒</span>')+'<b>'+t[1]+'</b>');
+  b.style.backgroundImage="linear-gradient(160deg,"+t[3]+","+t[4]+")";b.setAttribute("aria-label",t[1]);
+  var im=new Image();im.onload=function(){b.style.backgroundImage="url(assets/tema-"+t[0]+".webp),linear-gradient(160deg,"+t[3]+","+t[4]+")";b.firstChild.style.display="none"};im.src="assets/tema-"+t[0]+".webp";
+  b.onclick=function(){if(o){blip([784,988]);say(t[1]);levels()}else{blip([220]);toast("Terkunci! Kumpulkan bintang dari Latihan untuk membukanya.")}};
+  grid.append(b)});
+$("#bk0").onclick=function(){location.href=HOME};
+
+/* ===== ALUR ===== */
+var cur=0,kill=[];
+function scr(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id==id)})}
+function stopAll(){kill.forEach(function(f){f()});kill=[]}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},1800)}
+function modal(h,btn,cb){var c=$("#card");c.innerHTML=h+'<button id="mb">'+btn+'</button>';$("#modal").classList.add("on");$("#mb").onclick=function(){$("#modal").classList.remove("on");try{speechSynthesis.cancel()}catch(e){}cb&&cb()}}
+var LV=["Planet yang Berantakan","Kejar Grom!","Monster Anak Buah Grom","Sarang Grom","Grom, Kembalikan Semuanya!"];
+function levels(){stopAll();var h="";
+  for(var l=0;l<5;l++){h+='<div class="lvl"><h2>Level '+(l+1)+'. '+LV[l]+'</h2><div class="r">';
+    for(var m=0;m<3;m++){var i=l*3+m,st=i<SV.done?"✅":i==SV.done?"▶️":"🔒";h+='<button class="ms '+(i==SV.done?"cur":i>SV.done?"lk":"")+'" data-i="'+i+'" aria-label="Misi '+(m+1)+'">'+st+' '+(m+1)+'</button>'}
+    h+='</div></div>'}
+  if(SV.done>=15)h+='<div class="lvl bd">🏅 Badge Penjaga Galaksi!</div>';
+  $("#lv").innerHTML=h;$("#pts").textContent="⭐ "+SV.pts;
+  document.querySelectorAll(".ms").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>SV.done){blip([220]);toast("Selesaikan misi sebelumnya dulu, ya!")}else intro(i)}});
+  scr("levels")}
+$("#bk1").onclick=function(){blip([523]);scr("menu")};
+$("#bk2").onclick=function(){blip([523]);levels()};
+$("#hintb").onclick=function(){toast("💡 "+MS[cur].h)};
+function intro(i){cur=i;var M=MS[i];
+  modal('<div class="big">🚀</div><h3>'+M.t+'</h3><p>'+M.s+'</p><p class="in">'+M.n+'</p><button class="sy" id="sy" aria-label="Bacakan">🔊</button><br>','Mulai!',play);
+  $("#sy").onclick=function(){say(M.s+" "+M.n)};say(M.n)}
+function play(){var M=MS[cur];stopAll();$("#mt").textContent=M.t;var b=$("#box");b.innerHTML="";scr("play");var fin=0;
+  ENG[M.e](b,M.c,function(){if(fin)return;fin=1;stopAll();blip([523,659,784,1047]);var first=cur==SV.done;if(first){SV.done++;SV.pts+=10;save()}
+    modal('<div class="big">🌟</div><p>'+M.g+'</p><p class="in">'+(first?"+10 poin misi!":"Misi diulang.")+'</p>',cur<14?"Lanjut":"Selesai",function(){if(cur>=14)finish();else if(cur+1<=SV.done)intro(cur+1);else levels()});say(M.g)},
+  function(){blip([220,170]);toast(M.b)})}
+function finish(){modal('<div class="big">🏅</div><h3>Badge Penjaga Galaksi!</h3><p>Angkasa berhasil menyelamatkan galaksi! Grom pergi dan kristal energi menyala lagi.</p>',"Yeay!",levels)}
+
+/* ===== MESIN INTERAKSI ===== */
+var ENG={};
+/* Seret & lepas ke kelompok / slot */
+ENG.drag=function(b,c,win,bad){var pool=el("div","pool"),tg=el("div","tgs"),ok=0;b.append(pool,tg);
+  c.t.forEach(function(t){var d=el("div","tg",t.l);d.dataset.k=t.k;tg.append(d)});
+  shuf(c.i).forEach(function(it){var d=el("div","it",it.l);d.dataset.k=it.k;if(it.c)d.style.color=it.c;pool.append(d);
+    d.onpointerdown=function(e){e.preventDefault();d.setPointerCapture(e.pointerId);var sx=e.clientX,sy=e.clientY;d.classList.add("drag");
+      d.onpointermove=function(e){d.style.transform="translate("+(e.clientX-sx)+"px,"+(e.clientY-sy)+"px) scale(1.2)"};
+      d.onpointerup=function(e){d.onpointermove=d.onpointerup=null;d.classList.remove("drag");d.style.transform="";
+        d.hidden=true;var u=document.elementFromPoint(e.clientX,e.clientY);d.hidden=false;var g=u&&u.closest(".tg");
+        if(g&&g.dataset.k===d.dataset.k){g.append(d);d.onpointerdown=null;blip([880]);if(++ok>=c.i.length)win()}else if(g)bad()}}})};
+/* Lengkapi pola */
+ENG.pat=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";if(k>=c.length)return win();var p=c[k],e=p[1],s=p[0]=="ABAB"?[e[0],e[1],e[0],e[1]]:p[0]=="AABB"?[e[0],e[0],e[1],e[1]]:[e[0],e[1],e[2],e[0]];
+  var r=el("div","row"),q;b.append(el("div","sp","Pola "+(k+1)+" dari "+c.length+"<br>Simbol apa yang hilang?"),r);
+  s.slice(0,3).forEach(function(x){r.append(el("div","cell",x))});q=el("div","cell q","❓");r.append(q);
+  var o=el("div","opts");b.append(o);shuf(e).forEach(function(x){var d=el("button","opt",x);d.onclick=function(){if(x==s[3]){q.textContent=x;d.classList.add("good");blip([660,880]);k++;setTimeout(nx,650)}else{bad();d.classList.add("shake");setTimeout(function(){d.classList.remove("shake")},400)}};o.append(d)})})()};
+/* Pilihan bertahap / pilih jalur */
+ENG.steps=function(b,c,win,bad){var k=0;(function nx(){if(k>=c.length)return win();var s=c[k];b.innerHTML='<div class="sp">'+(c.length>1?"Tahap "+(k+1)+" dari "+c.length+"<br>":"")+s.p+"</div>";var r=el("div","opts");b.append(r);
+  (s.s?shuf(s.o):s.o).forEach(function(o){var d=el("button","opt",o[0]);d.onclick=function(){if(o[1]){d.classList.add("good");blip([660]);k++;setTimeout(nx,550)}else{bad();d.classList.add("shake");setTimeout(function(){d.classList.remove("shake")},400)}};r.append(d)})})()};
+/* Geser jalur: lari / kumpulkan / hindari */
+ENG.fall=function(b,c,win,bad){b.innerHTML='<div class="hud"></div><div class="lanes"><div class="ply">🧑‍🚀</div></div>';
+  var L=$(".lanes",b),P=$(".ply",b),hud=$(".hud",b),lane=1,its=[],q=c.seq(),w=0,got=0,pass=0,tot=q.length,last=0,raf,sx=0,done=0;
+  function mv(){P.style.left=(lane*33.33+16.67)+"%"}mv();
+  function hd(){hud.textContent=c.goal?"💎 "+got+" / "+c.goal:"✅ lewat "+pass+" / "+tot}hd();
+  L.onpointerdown=function(e){sx=e.clientX};
+  L.onpointerup=function(e){var dx=e.clientX-sx,r=L.getBoundingClientRect();lane=Math.abs(dx)>30?Math.max(0,Math.min(2,lane+(dx>0?1:-1))):Math.min(2,Math.max(0,Math.floor((e.clientX-r.left)/r.width*3)));mv()};
+  function rst(){its.forEach(function(i){i.d.remove()});its=[];q=c.seq();w=0;got=0;pass=0;hd()}
+  function fin(){done=1;cancelAnimationFrame(raf);win()}
+  function tick(ts){raf=requestAnimationFrame(tick);var dt=Math.min(.05,(ts-last)/1000||0),H=L.clientHeight;last=ts;w+=dt;
+    if(q.length&&w>=q[0].w){var s=q.shift();w=0;var d=el("div","fo",s.g?"💎":c.ob);d.style.left=s.l*33.33+"%";L.append(d);its.push({d:d,y:-50,l:s.l,g:s.g})}
+    for(var k=its.length-1;k>=0;k--){var it=its[k];it.y+=dt*H/c.dur;it.d.style.transform="translateY("+it.y+"px)";
+      if(it.l==lane&&it.y+44>H-80&&it.y<H-22){it.d.remove();its.splice(k,1);
+        if(it.g){got++;blip([988]);hd();if(got>=c.goal)return fin()}else if(c.goal){bad()}else{bad();rst();return}}
+      else if(it.y>H){it.d.remove();its.splice(k,1);if(it.g)q.push({l:Math.random()*3|0,g:1,w:.4});else{pass++;hd()}}}
+    if(!c.goal&&!q.length&&!its.length&&!done)fin()}
+  raf=requestAnimationFrame(tick);kill.push(function(){cancelAnimationFrame(raf)})};
+function rsq(){var a=[],p=-1;for(var i=0;i<6;i++){var x;do{x=Math.random()*3|0}while(x==p);p=x;a.push({l:x,g:0,w:i?.95:.8})}return a}
+function wv(){var a=[];for(var i=0;i<3;i++){var f=Math.random()*3|0,x=(f+1+(Math.random()*2|0))%3;a.push({l:f,g:0,w:i?1.5:.8},{l:x,g:0,w:0})}return a}
+function cs(){var a=[],i;for(i=0;i<8;i++)a.push({g:1});for(i=0;i<3;i++)a.push({g:0});a=shuf(a);a.forEach(function(s){s.l=Math.random()*3|0;s.w=.8});return a}
+/* Cari monster yang pindah-pindah */
+ENG.find=function(b,c,win,bad){var S=["🪨","🌳","📦","🌵","🛸"],m=Math.random()*5|0,f=0,hd=el("div","sp","Ketemu: 0 / 3"),g=el("div","hg"),D=[];b.append(hd,g);
+  function rset(){D.forEach(function(d,i){d.textContent=S[i]})}
+  S.forEach(function(e,i){var d=el("button","sp5",e);D.push(d);g.append(d);d.onclick=function(){
+    if(i==m){d.textContent="👾";f++;hd.textContent="Ketemu: "+f+" / 3";blip([660,880]);if(f>=3)return win();var o=m;do{m=Math.random()*5|0}while(m==o);setTimeout(rset,800)}
+    else{d.textContent="💨";bad();setTimeout(rset,500)}}})};
+/* Cari barang sesuai gambar petunjuk */
+ENG.items=function(b,c,win,bad){var f=0,g=el("div","hg s4");
+  b.append(el("div","sp","Cari 8 barang ini:"),el("div","ref",c.t.join(" ")),g);
+  shuf(c.t.map(function(e){return[e,1]}).concat(c.d.map(function(e){return[e,0]}))).forEach(function(o){var d=el("button","sp5",o[0]);g.append(d);
+    d.onclick=function(){if(o[1]){d.classList.add("ok");d.onclick=null;blip([880]);if(++f>=c.t.length)win()}else{bad();d.classList.add("shake");setTimeout(function(){d.classList.remove("shake")},400)}}})};
+/* Tahan untuk maju, lepas saat penjaga melihat */
+ENG.hold=function(b,c,win,bad){b.innerHTML='<div class="sp">Tahan tombol untuk maju. Lepas saat penjaga melihat!</div><div class="gd"></div><div class="bar"><b></b><span>🧑‍🚀</span></div>';
+  var gd=$(".gd",b),G=[],hold=0,p=0,t=0,last=0,raf,done=0,bt=el("button","hold","👣 Tahan untuk maju");b.append(bt);
+  for(var i=0;i<3;i++){var g=el("div","g1","<i>👹</i><span></span>");gd.append(g);G.push(g)}
+  bt.onpointerdown=function(e){e.preventDefault();bt.setPointerCapture(e.pointerId);hold=1;bt.classList.add("h")};
+  bt.onpointerup=bt.onpointercancel=function(){hold=0;bt.classList.remove("h")};
+  function lk(i){return((t+i*1.1)%3.4)<1.3}
+  function tick(ts){raf=requestAnimationFrame(tick);var dt=Math.min(.05,(ts-last)/1000||0),z=Math.min(2,p/33.34|0);last=ts;t+=dt;
+    G.forEach(function(g,i){var l=lk(i);g.className="g1 "+(l?"look":"away")+(i==z?" cur":"");g.lastChild.textContent=l?"👀 Melihat!":"💤 Aman"});
+    if(hold){if(lk(z)){bad();p=z*33.34;hold=0;bt.classList.remove("h")}else p+=dt*13}
+    $(".bar b",b).style.width=Math.min(p,100)+"%";$(".bar span",b).style.left=Math.min(p,100)+"%";
+    if(p>=100&&!done){done=1;cancelAnimationFrame(raf);win()}}
+  raf=requestAnimationFrame(tick);kill.push(function(){cancelAnimationFrame(raf)})};
+/* Telusuri jalur dengan jari */
+ENG.trace=function(b,c,win,bad){var P=[[12,84,"⚡"],[30,52,"1"],[58,68,"2"],[68,30,"3"],[88,12,"🔘"]],N=[],nx=1,on=0;
+  function pts(n){return P.slice(0,n).map(function(p){return p[0]+","+p[1]}).join(" ")}
+  b.innerHTML='<div class="sp">Telusuri jalur dengan jarimu, dari ⚡ sampai 🔘</div>';var tr=el("div","tr",'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#ffffff77" stroke-width="1.6" stroke-dasharray="3 3" points="'+pts(5)+'"/><polyline class="lp" fill="none" stroke="#FFD36B" stroke-width="2.6" points=""/></svg>');b.append(tr);
+  P.forEach(function(p,i){var d=el("div","nd",p[2]);d.style.left=p[0]+"%";d.style.top=p[1]+"%";d.dataset.i=i;tr.append(d);N.push(d)});
+  function paint(){N.forEach(function(d,i){d.classList.toggle("lit",i<nx)});$(".lp",tr).setAttribute("points",pts(nx))}paint();
+  tr.onpointerdown=function(e){var u=document.elementFromPoint(e.clientX,e.clientY);if(u&&u.dataset&&+u.dataset.i==nx-1&&nx<5){on=1;tr.setPointerCapture(e.pointerId)}};
+  tr.onpointermove=function(e){if(!on)return;var u=document.elementFromPoint(e.clientX,e.clientY);if(!u||u.dataset.i==null)return;var n=+u.dataset.i;
+    if(n==nx){nx++;paint();blip([440+nx*100]);if(nx==5){on=0;win()}}else if(n>nx){bad();nx=1;on=0;paint()}};
+  tr.onpointerup=function(){on=0}};
+
+/* ===== ISI GALAKSI 6 (15 misi). Teks bisa diedit di sini ===== */
+function M(l,t,s,n,h,g,b,e,c){return{l:l,t:t,s:s,n:n,h:h,g:g,b:b,e:e,c:c}}
+var SH=[["●","c"],["▲","t"],["■","s"]],CL=["#e8504a","#2f6fd8","#f0a93a"],shI=[];
+SH.forEach(function(s){CL.forEach(function(c){shI.push({k:s[1],l:s[0],c:c})})});
+var shT=SH.map(function(s){return{k:s[1],l:'<div class="tl g">'+s[0]+"</div>"}});
+function gp(k,l){return{k:k,l:l}}
+var MS=[
+M(1,"Planet yang Berantakan","Planet berantakan setelah Grom melewatinya. Angkasa membantu warga mengembalikan benda ke tempatnya.","Yuk, bantu rapikan planet! Seret setiap benda ke kelompok bentuk yang sesuai.","Perhatikan bentuk setiap benda.","Hore! Planet mulai rapi!","Coba perhatikan bentuknya lagi, ya!","drag",{t:shT,i:shI}),
+M(1,"Perbaiki Mesin","Mesin planet rusak akibat ulah Grom. Angkasa menemukan komponen yang berserakan.","Ayo pasang kembali bagian mesinnya! Seret komponen ke slot yang sesuai.","Cocokkan bentuk komponen dengan slotnya.","Mesinnya berhasil diperbaiki!","Belum cocok. Coba cari tempat yang sesuai!","drag",{t:[["a","⚙️"],["b","🔋"],["c","🔩"],["d","💡"]].map(function(x){return{k:x[0],l:'<div class="tl g" style="opacity:.45">'+x[1]+"</div>"}}),i:[gp("a","⚙️"),gp("b","🔋"),gp("c","🔩"),gp("d","💡")]}),
+M(1,"Nyalakan Kembali Planet","Komponen mesin sudah terpasang. Angkasa perlu mengaktifkan energi planet kembali.","Pilih simbol yang tepat untuk menyalakan energi!","Perhatikan urutan simbol sebelumnya.","Cahaya planet kembali menyala!","Perhatikan urutannya sekali lagi!","pat",[["ABAB",["⚡","🔋","💡"]],["AABB",["🔴","🟢","🟡"]],["ABCA",["🔺","🟦","🟡"]]]),
+M(2,"Lari Mengejar Grom","Angkasa melihat Grom membawa kristal energi dan segera mengejarnya.","Kejar Grom! Geser atau ketuk jalur yang kosong untuk menghindari batu.","Perhatikan jalur yang masih kosong.","Bagus! Angkasa semakin dekat dengan Grom!","Hati-hati! Coba pilih jalur lain!","fall",{ob:"🪨",dur:2.2,seq:rsq,goal:0}),
+M(2,"Kumpulkan Kristal Energi","Grom menjatuhkan beberapa kristal saat melarikan diri. Angkasa harus mengumpulkannya.","Kumpulkan kristal energinya! Ambil 💎 dan hindari 🗑️.","Ambil benda yang bercahaya seperti kristal.","Kristalnya berhasil dikumpulkan!","Yang itu bukan kristal energi, coba lagi!","fall",{ob:"🗑️",dur:2.4,seq:cs,goal:8}),
+M(2,"Tangkap Grom!","Angkasa hampir berhasil menyusul Grom, tetapi Grom melarikan diri dan meninggalkan sebuah telur misterius.","Pilih jalan untuk mengikuti Grom! Cari jejak kakinya.","Ikuti tanda jejak yang terlihat.","Angkasa menemukan telur misterius. Grom lolos, tetapi apa yang ditinggalkannya?","Coba ikuti jejak yang terlihat!","steps",[{p:"Pilih jalur yang ada jejak kaki 👣",s:1,o:[["👣<br>Jalur ini",1],["🌫️<br>Jalur ini",0],["🌫️<br>Jalur ini",0]]}]),
+M(3,"Kejar Monster Kecil","Telur yang ditemukan Angkasa menetas menjadi monster kecil. Monster itu berlari menjauh.","Di mana monster kecilnya? Ketuk tempat persembunyian, temukan 3 kali!","Amati tempat yang bergerak atau berubah.","Ketemu! Ikuti monster kecil itu!","Belum ada di sana. Coba tempat lain!","find",{}),
+M(3,"Gudang Barang Grom","Angkasa mengikuti monster kecil dan menemukan gudang berisi barang-barang curian.","Bantu kelompokkan barang-barang ini! Seret ke kategori yang sesuai.","Perhatikan kegunaan atau bentuk barangnya.","Gudang mulai tertata!","Perhatikan kelompok barangnya lagi!","drag",{t:[["f","🍽️<br>Makanan"],["t","🎲<br>Mainan"],["c","👚<br>Pakaian"]].map(function(x){return{k:x[0],l:'<div class="tl">'+x[1]+"</div>"}}),i:[["f","🍎"],["f","🍞"],["f","🥕"],["t","🧸"],["t","🚗"],["t","⚽"],["c","👕"],["c","🧢"],["c","🧦"]].map(function(x){return gp(x[0],x[1])})}),
+M(3,"Buka Pintu Rahasia","Di dalam gudang, Angkasa menemukan pintu rahasia dengan panel simbol.","Lengkapi simbolnya agar pintu terbuka!","Perhatikan urutan simbol pada panel.","Pintunya berhasil dibuka!","Coba perhatikan pola simbolnya lagi!","pat",[["ABAB",["🗝️","🚪","🔒"]],["ABCA",["⭐","🌙","☀️"]],["AABB",["🔵","🟣","🟠"]]]),
+M(4,"Menyelinap ke Sarang Grom","Angkasa tiba di sarang Grom yang dijaga oleh para penjaga.","Jangan sampai ketahuan penjaga! Tahan tombol untuk maju, lepas saat penjaga melihat.","Perhatikan arah mata penjaga.","Hampir ketahuan, tapi Angkasa berhasil!","Penjaga sedang melihat! Berhenti dulu!","hold",{}),
+M(4,"Matikan Mesin Kekuatan","Angkasa menemukan mesin yang menyalurkan energi untuk memperkuat sarang Grom.","Hubungkan jalur energi untuk mematikan mesin! Telusuri dengan jarimu.","Ikuti jalur yang menyala.","Mesin kekuatan berhasil dimatikan!","Coba ikuti jalur energinya dengan teliti!","trace",{}),
+M(4,"Selamatkan Barang Curian","Angkasa menemukan barang-barang yang dicuri Grom dan harus menyelamatkannya.","Cari barang yang sama dengan gambar petunjuk!","Perhatikan bentuk dan warna benda.","Semua barang berhasil diselamatkan!","Bukan barang itu. Coba cocokkan dengan gambar!","items",{t:["🔑","🔋","🧸","🔧","💎","🧭","📦","🔦"],d:["🍕","🦆","🎈","🧦","🥕","🌵","🎸","🍩"]}),
+M(5,"Hindari Serangan Grom","Grom mengetahui Angkasa berada di sarangnya dan mulai menyerang.","Hindari bola energi Grom! Geser atau ketuk jalur yang aman.","Amati arah datangnya serangan.","Serangan Grom berhasil dihindari!","Awas! Perhatikan arah serangannya!","fall",{ob:"🔴",dur:2,seq:wv,goal:0}),
+M(5,"Hancurkan Sumber Kekuatan Grom","Grom masih memiliki kristal sumber kekuatan yang membuatnya kuat.","Temukan pola untuk melemahkan kristal Grom!","Amati urutan simbol yang menyala.","Kekuatan Grom mulai melemah!","Coba perhatikan urutan simbolnya lagi!","pat",[["ABAB",["💎","🔮","⚡"]],["ABCA",["🟢","🔴","🔵"]],["AABB",["🌟","💫","✨"]]]),
+M(5,"Kalahkan Grom!","Setelah sumber kekuatannya dinonaktifkan, Grom menjadi lebih lemah. Angkasa menghadapi Grom untuk mengakhiri kekacauan.","Ayo hadapi Grom! Gunakan perisaimu!","Perhatikan petunjuk Angkasa dan tanda kelemahan Grom.","Angkasa berhasil menyelamatkan galaksi!","Hampir berhasil! Perhatikan petunjuknya!","steps",[{p:"Ketuk perisai untuk melindungi Angkasa!",o:[["🛡️<br>Perisai",1]]},{p:"Temukan kelemahan Grom: cari yang bersinar ✨",s:1,o:[["🦶<br>Kaki",0],["✨<br>Kristal",1],["🌀<br>Perut",0]]},{p:"Serang target kelemahannya!",o:[["🎯<br>Serang!",1]]}])
+];
+</script>
+</body>
+</html>
