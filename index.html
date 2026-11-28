@@ -5,93 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#303477">
 <title>Galaksi Petualangan Angkasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* ===== PENGATURAN MUDAH DIUBAH: WARNA ===== */
-:root{
-  --indigo:#303477; --purple:#7951A8; --pink:#F18AB8; --mint:#8FE3CE; --gold:#FFD36B; --light:#fff;
-  --deep:#14163f;
-}
-/* ===== DASAR ===== */
+/* ===== WARNA (mudah diganti) ===== */
+:root{--indigo:#303477;--purple:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--gold:#FFD36B;--deep:#14163f}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0c0e2b;overflow:hidden;font-family:"Trebuchet MS","Nunito",ui-rounded,system-ui,sans-serif;color:#fff}
+html,body{height:100%;background:#0c0e2b;overflow:hidden;font-family:Fredoka,"Trebuchet MS",ui-rounded,system-ui,sans-serif;color:#fff}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
-#stage{position:relative;width:min(100vw,520px);height:100dvh;margin:0 auto;overflow:hidden;
-  background:radial-gradient(120% 80% at 50% 0%,#4a3d93 0%,var(--indigo) 35%,var(--deep) 100%)}
+#stage{--u:min(1vw,5.2px);position:relative;width:min(100vw,520px);height:100dvh;margin:0 auto;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#4a3d93,var(--indigo) 35%,var(--deep))}
 .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s}
 .bgimg.on{opacity:1}
-/* ===== LATAR GALAKSI ===== */
-.neb{position:absolute;border-radius:50%;filter:blur(38px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
-.n1{width:70%;aspect-ratio:1;left:-20%;top:8%;background:var(--purple)}
-.n2{width:60%;aspect-ratio:1;right:-25%;top:40%;background:#2d8f9c;animation-delay:-6s}
-.n3{width:50%;aspect-ratio:1;left:20%;bottom:-10%;background:var(--pink);opacity:.28;animation-delay:-11s}
-@keyframes drift{to{transform:translate(8%,6%) scale(1.12)}}
-.planet{position:absolute;border-radius:50%;animation:float 14s ease-in-out infinite alternate}
-.pl1{width:30%;aspect-ratio:1;right:-8%;top:5%;background:radial-gradient(circle at 32% 30%,#ffe9a8,#e6a64a 45%,#8a4b2a 100%);box-shadow:0 0 30px #ffd36b55}
-.pl1::after{content:"";position:absolute;left:-30%;right:-30%;top:42%;height:16%;border:3px solid #ffe9a8aa;border-radius:50%;transform:rotate(-16deg)}
-.pl2{width:22%;aspect-ratio:1;left:-6%;bottom:30%;background:radial-gradient(circle at 35% 30%,#d9fff3,var(--mint) 45%,#2a8c86 100%);animation-delay:-5s}
-.pl3{width:12%;aspect-ratio:1;left:40%;top:3%;background:radial-gradient(circle at 35% 30%,#ffd1e6,var(--pink) 50%,#9b4a86);animation-delay:-9s;opacity:.9}
-@keyframes float{to{transform:translateY(22px) rotate(8deg)}}
+.neb{position:absolute;border-radius:50%;filter:blur(38px);opacity:.5;animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translate(8%,6%) scale(1.12)}}
+.planet{position:absolute;border-radius:50%;animation:fl 14s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(22px) rotate(8deg)}}
 .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
-/* ===== LAYAR ===== */
 .screen{position:absolute;inset:0;display:none;opacity:0;transition:opacity .45s}
-.screen.show{display:block}
-.screen.vis{opacity:1}
-/* ===== ANGKASA ===== */
-.angkasa{position:absolute;animation:hover 4s ease-in-out infinite alternate;filter:drop-shadow(0 10px 18px #0008)}
-.angkasa svg,.angkasa img{width:100%;height:auto;display:block}
-@keyframes hover{from{transform:translateY(-6px) rotate(-2deg)}to{transform:translateY(8px) rotate(2deg)}}
-/* ===== WELCOME ===== */
-#welcome .angkasa{width:54%;left:23%;top:30%}
-.bubble{position:absolute;left:7%;right:7%;top:max(5%,env(safe-area-inset-top));padding:16px 18px;border-radius:26px;
-  background:#fffffff2;color:var(--indigo);font-size:clamp(15px,4.3vw,19px);line-height:1.45;font-weight:700;text-align:center;
-  box-shadow:0 8px 24px #0006}
-.bubble::after{content:"";position:absolute;left:46%;bottom:-14px;border:14px solid transparent;border-top-color:#fffffff2;border-bottom:0}
-.btn-main{position:absolute;left:8%;right:8%;bottom:max(6%,calc(env(safe-area-inset-bottom) + 14px));min-height:72px;border-radius:40px;
-  font-size:clamp(20px,6vw,26px);font-weight:900;color:#3b2a00;letter-spacing:.3px;
-  background:linear-gradient(180deg,#fff0b8,var(--gold) 55%,#f0a93a);box-shadow:0 8px 0 #b9741f,0 14px 24px #0007;
-  animation:beat 2s ease-in-out infinite;transition:transform .08s,box-shadow .08s}
-.btn-main:active{transform:translateY(7px);box-shadow:0 1px 0 #b9741f,0 4px 10px #0007;animation:none}
-@keyframes beat{50%{transform:scale(1.04)}}
-/* ===== MENU ===== */
-.top{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.round{width:56px;height:56px;border-radius:50%;font-size:26px;background:#ffffff22;border:2px solid #ffffff66;backdrop-filter:blur(4px);transition:transform .08s}
+.screen.show{display:block}.screen.vis{opacity:1}
+.top{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;z-index:5}
+.round{width:56px;height:56px;border-radius:50%;font-size:26px;background:#ffffff22;border:2px solid #ffffff66;backdrop-filter:blur(4px)}
 .round:active{transform:scale(.88)}
-.title{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 8px);text-align:center;font-size:clamp(20px,6vw,28px);font-weight:900;text-shadow:0 3px 12px #000a;pointer-events:none}
-.portal{position:absolute;aspect-ratio:1;transform:translate(-50%,0);display:block;text-align:center;transition:transform .15s;z-index:2}
-.portal:active{transform:translate(-50%,0) scale(.92)}
-.disc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%}
-.glow{position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,var(--c1) 0%,transparent 68%);opacity:.5;animation:pulse 2.6s ease-in-out infinite}
-.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c2),var(--c1));
-  -webkit-mask:radial-gradient(farthest-side,transparent 64%,#000 66%);mask:radial-gradient(farthest-side,transparent 64%,#000 66%);animation:spin 9s linear infinite}
-.ring.b{inset:9%;animation-duration:6s;animation-direction:reverse;opacity:.7}
-.core{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--c3) 0%,var(--c2) 40%,var(--c1) 85%);opacity:.8;box-shadow:inset 0 0 30px #fff8}
-.ico{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(38px,12vw,62px);filter:drop-shadow(0 4px 8px #0006);animation:hover 3.4s ease-in-out infinite alternate}
-.art{position:absolute;inset:-6%;background-size:contain;background-position:center;background-repeat:no-repeat;display:none}
-.portal.hasart .art{display:block}
-.portal.hasart .ring,.portal.hasart .core,.portal.hasart .ico{display:none}
-.label{display:block;margin-top:6px;font-weight:900;font-size:clamp(15px,4.4vw,20px);text-shadow:0 2px 8px #000c}
-.desc{display:block;font-size:clamp(11px,3.1vw,13.5px);line-height:1.3;opacity:.92;text-shadow:0 2px 6px #000c;padding:0 4px}
-.soon{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:12px;background:#0006;border:1px solid #fff6;font-size:12px;font-weight:700}
-.go{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:12px;background:var(--gold);color:#3b2a00;font-size:12px;font-weight:900}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.14);opacity:.85}}
-.p-adv{--c1:#f0a93a;--c2:var(--gold);--c3:#a9a6ff;left:62%;top:15%;width:48%}
-.p-learn{--c1:#3f8cff;--c2:#7cc4ff;--c3:var(--mint);left:27%;top:42%;width:38%}
-.p-story{--c1:var(--purple);--c2:var(--pink);--c3:var(--mint);left:73%;top:58%;width:38%}
-#menu .angkasa{width:30%;left:3%;bottom:max(2%,env(safe-area-inset-bottom))}
-#menu .tip{position:absolute;left:30%;bottom:6%;max-width:36%;padding:8px 10px;border-radius:16px;background:#fffffff0;color:var(--indigo);font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.3}
-/* ===== MODAL & HALAMAN ADVENTURE ===== */
-.modal{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:#0a0c2299;padding:22px}
-.modal.show{display:grid}
-.card{width:100%;max-width:400px;padding:24px 20px 20px;border-radius:30px;text-align:center;color:var(--indigo);background:#fff;box-shadow:0 14px 40px #000a;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-.card .big{font-size:56px}
-.card p{font-size:clamp(16px,4.6vw,19px);line-height:1.5;font-weight:700;margin:8px 0 18px}
-.card button{min-height:60px;padding:0 34px;border-radius:32px;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--purple),var(--indigo));box-shadow:0 6px 0 #1b1d52}
-.card button:active{transform:translateY(5px);box-shadow:0 1px 0 #1b1d52}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-#adventure .card{position:absolute;left:7%;right:7%;top:30%;width:auto}
+.angkasa{animation:hv 4s ease-in-out infinite alternate;filter:drop-shadow(0 10px 18px #0008)}
+.angkasa svg,.angkasa img{width:100%;height:auto;display:block}
+@keyframes hv{from{transform:translateY(-6px) rotate(-2deg)}to{transform:translateY(8px) rotate(2deg)}}
+/* WELCOME */
+#welcome .angkasa{position:absolute;width:54%;left:23%;top:32%}
+.bubble{position:absolute;left:6%;right:6%;top:max(78px,calc(env(safe-area-inset-top) + 68px));padding:16px 18px;border-radius:26px;background:#fffffff2;color:var(--indigo);font-size:clamp(15px,4.3vw,19px);line-height:1.45;font-weight:500;text-align:center;box-shadow:0 8px 24px #0006}
+.bubble::after{content:"";position:absolute;left:46%;bottom:-14px;border:14px solid transparent;border-top-color:#fffffff2;border-bottom:0}
+.say{display:block;margin:10px auto 0;width:54px;height:54px;border-radius:50%;background:var(--gold);font-size:26px;animation:beat 1.6s infinite}
+.btn-main{position:absolute;left:8%;right:8%;bottom:max(6%,calc(env(safe-area-inset-bottom) + 14px));min-height:72px;border-radius:40px;font-size:clamp(20px,6vw,26px);font-weight:700;color:#3b2a00;background:linear-gradient(180deg,#fff0b8,var(--gold) 55%,#f0a93a);box-shadow:0 8px 0 #b9741f,0 14px 24px #0007;animation:beat 2s ease-in-out infinite}
+.btn-main:active{transform:translateY(7px);box-shadow:0 1px 0 #b9741f;animation:none}
+@keyframes beat{50%{transform:scale(1.05)}}
+/* MENU PILIH DUNIA */
+.mbody{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--u)*17) 0 calc(var(--u)*6)}
+.ttl{text-align:center;font-size:calc(var(--u)*9);font-weight:700;color:var(--gold);-webkit-text-stroke:calc(var(--u)*1.2) var(--indigo);paint-order:stroke fill;text-shadow:0 0 18px #ffd36b88,0 4px 0 #0005;margin-bottom:calc(var(--u)*3)}
+.gate{display:block;text-align:center;position:relative;transition:transform .15s}
+.gate:active{transform:scale(.93)}
+.gate:not(.row2 .gate){margin:0 auto}
+.row2{display:flex;justify-content:space-around;align-items:flex-start;margin-top:calc(var(--u)*3)}
+.row2 .gate:last-child{margin-top:calc(var(--u)*8)}
+.art{position:relative;display:block;width:var(--s);aspect-ratio:1;margin:0 auto}
+.g-adv{--s:calc(var(--u)*50);--c:#f0a93a;--pl:linear-gradient(180deg,#ffd36b,#e69b2a);--pc:#3b2a00}
+.g-learn{--s:calc(var(--u)*38);--c:#3f8cff;--pl:linear-gradient(180deg,#7cc4ff,#3f8cff);--pc:#fff}
+.g-story{--s:calc(var(--u)*38);--c:#b86cf0;--pl:linear-gradient(180deg,#F18AB8,#7951A8);--pc:#fff}
+.glow{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 65%);opacity:.5;animation:pu 2.8s ease-in-out infinite}
+@keyframes pu{50%{transform:scale(1.12);opacity:.85}}
+.ph{position:absolute;inset:5%;display:grid;place-items:center}
+.ph b{font-size:calc(var(--s)*.42);font-weight:400;filter:drop-shadow(0 4px 6px #0006)}
+.g-adv .ph{border-radius:50%;background:radial-gradient(circle,#ffffff44,var(--indigo) 72%);border:calc(var(--u)*2.6) solid var(--gold);box-shadow:inset 0 0 24px #ffd36b88,0 0 26px #ffd36b88}
+.g-learn .ph{border-radius:50% 50% 10% 10%/40% 40% 10% 10%;background:linear-gradient(180deg,#d4f0ff,#3f8cff);border:calc(var(--u)*2) solid var(--mint)}
+.g-story .ph{border-radius:12%;background:linear-gradient(90deg,var(--purple) 49%,#fff8 49% 51%,var(--pink) 51%);border:calc(var(--u)*2) solid var(--mint)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(calc(var(--u)*-1.6))}}
+.has img{display:block}.has .ph{display:none}
+.plq{display:inline-block;margin-top:calc(var(--u)*1.5);padding:.2em .9em;border-radius:99px;font-weight:700;font-size:calc(var(--u)*5.2);background:var(--pl);color:var(--pc);box-shadow:0 4px 0 #0005}
+.dsc{display:block;width:max-content;max-width:calc(var(--u)*46);margin:calc(var(--u)*1.2) auto 0;font-size:calc(var(--u)*3.5);line-height:1.25;background:#000a;padding:.25em .8em;border-radius:14px}
+.guide{display:flex;align-items:flex-end;gap:calc(var(--u)*3);padding:calc(var(--u)*6) calc(var(--u)*5) 0}
+.guide .angkasa{width:calc(var(--u)*22);flex:none}
+.tip{margin-bottom:calc(var(--u)*8);padding:.5em .9em;border-radius:18px;background:#fffffff0;color:var(--indigo);font-size:calc(var(--u)*4);font-weight:500}
+#toast{position:absolute;left:14px;right:14px;top:80px;z-index:40;padding:12px;border-radius:20px;background:#fff;color:var(--indigo);font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -100,186 +76,94 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
   <div class="bgimg" id="bgimg"></div>
   <div id="space"></div>
 
-  <!-- WELCOME -->
   <section class="screen" id="welcome">
-    <div class="top"><span></span><button class="round js-mute" aria-label="Suara hidup atau mati">🔊</button></div>
-    <div class="bubble">Hai, teman-teman! Selamat datang di Petualangan Ulang Tahun Angkasa yang ke-6! Aku sudah menyiapkan banyak dunia seru, permainan, dan kejutan untuk kalian. Yuk, kita jelajahi semuanya bersama!</div>
+    <div class="top"><span></span><button class="round js-mute" aria-label="Suara">🔊</button></div>
+    <div class="bubble">Hai, teman-teman! Selamat datang di Petualangan Ulang Tahun Angkasa yang ke-6! Aku sudah menyiapkan banyak dunia seru, permainan, dan kejutan untuk kalian. Yuk, kita jelajahi semuanya bersama!<button class="say" id="say" aria-label="Dengarkan">🔊</button></div>
     <div class="angkasa js-angkasa"></div>
     <button class="btn-main" id="start">🚀 Yuk, Mulai Petualangan!</button>
   </section>
 
-  <!-- MENU -->
   <section class="screen" id="menu">
-    <div class="top">
-      <button class="round" id="back" aria-label="Kembali">⬅️</button>
-      <button class="round js-mute" aria-label="Suara hidup atau mati">🔊</button>
+    <div class="top"><button class="round" id="back" aria-label="Kembali">⬅️</button><button class="round js-mute" aria-label="Suara">🔊</button></div>
+    <div class="mbody">
+      <h1 class="ttl">Pilih Duniamu!</h1>
+      <button class="gate g-adv" data-w="adv" aria-label="Adventure World">
+        <span class="art"><i class="glow"></i><span class="ph"><b>🪐</b></span><img alt=""></span>
+        <span class="plq">Adventure World</span><span class="dsc">Pilih dunia, mulai misi!</span>
+      </button>
+      <div class="row2">
+        <button class="gate g-learn" data-w="learn" aria-label="Learning World">
+          <span class="art"><i class="glow"></i><span class="ph"><b>💡</b></span><img alt=""></span>
+          <span class="plq">Learning World</span><span class="dsc">Main sambil belajar!</span>
+        </button>
+        <button class="gate g-story" data-w="story" aria-label="Storybook World">
+          <span class="art"><i class="glow"></i><span class="ph"><b>📖</b></span><img alt=""></span>
+          <span class="plq">Storybook World</span><span class="dsc">Baca dan dengar cerita seru!</span>
+        </button>
+      </div>
+      <div class="guide"><div class="angkasa js-angkasa"></div><div class="tip">Ayo, ketuk gerbang!</div></div>
     </div>
-    <div class="title">Pilih Duniamu!</div>
-
-    <button class="portal p-adv" data-w="adv" data-say="Adventure World" aria-label="Adventure World">
-      <span class="disc"><i class="glow"></i><i class="ring"></i><i class="ring b"></i><i class="core"></i><i class="art" id="art-adv"></i><span class="ico">🪐</span></span>
-      <span class="label">Adventure World</span>
-      <span class="desc">Jelajahi planet, hadapi tantangan, selesaikan misi.</span>
-      <span class="go">Main!</span>
-    </button>
-    <button class="portal p-learn" data-w="learn" data-say="Learning World" aria-label="Learning World">
-      <span class="disc"><i class="glow"></i><i class="ring"></i><i class="ring b"></i><i class="core"></i><i class="art" id="art-learn"></i><span class="ico">🧠</span></span>
-      <span class="label">Learning World</span>
-      <span class="desc">Bermain sambil belajar.</span>
-      <span class="soon">🔒 Segera hadir</span>
-    </button>
-    <button class="portal p-story" data-w="story" data-say="Storybook World" aria-label="Storybook World">
-      <span class="disc"><i class="glow"></i><i class="ring"></i><i class="ring b"></i><i class="core"></i><i class="art" id="art-story"></i><span class="ico">📖</span></span>
-      <span class="label">Storybook World</span>
-      <span class="desc">Cerita, imajinasi, dan petualangan.</span>
-      <span class="soon">🔒 Segera hadir</span>
-    </button>
-
-    <div class="angkasa js-angkasa"></div>
-    <div class="tip">Ayo, ketuk portal!</div>
   </section>
-
-  <!-- HALAMAN SEMENTARA ADVENTURE -->
-  <section class="screen" id="adventure">
-    <div class="top"><button class="round" id="back2" aria-label="Kembali">⬅️</button><button class="round js-mute" aria-label="Suara hidup atau mati">🔊</button></div>
-    <div class="card"><div class="big">🪐</div><p>Galaksi 6 segera dibuka! Tunggu ya, Petualang!</p><button id="ok2">Kembali</button></div>
-  </section>
-
-  <!-- PESAN SEGERA HADIR -->
-  <div class="modal" id="soonModal" role="dialog" aria-modal="true">
-    <div class="card"><div class="big">🚧✨</div>
-      <p>Hai, Petualang! Dunia ini masih sedang dipersiapkan. Tunggu ya, sebentar lagi akan ada petualangan baru untukmu!</p>
-      <button id="soonOk">Oke!</button></div>
-  </div>
+  <div id="toast"></div>
 </div>
-
 <script>
-/* ===== PENGATURAN MUDAH DIUBAH: GAMBAR =====
-   Taruh file di folder "assets" dengan nama persis seperti di bawah.
-   Kalau file belum ada, otomatis memakai placeholder dari kode. */
-var ASSETS = {
-  angkasa: "assets/angkasa.webp",
-  background: "assets/background.webp",
-  adv: "assets/portal-adventure.webp",
-  learn: "assets/portal-learning.webp",
-  story: "assets/portal-storybook.webp"
-};
-/* ===== PENGATURAN: TUJUAN ADVENTURE WORLD =====
-   Kosongkan = tampilkan halaman sementara. */
-var ADVENTURE_URL = "adventure.html";
+/* ===== PENGATURAN ===== */
+var ASSETS={angkasa:["assets/angkasa.webp","assets/angkasa-biasa.webp"],background:["assets/background.webp"],
+  adv:["assets/portal-adventure.webp"],learn:["assets/portal-learning.webp"],story:["assets/portal-storybook.webp"]};
+var ADVENTURE_URL="adventure.html", LEARNING_URL="learning.html", STORY_URL="storybook.html";
+var VOICE={sapa:"h-sapa",menu:"h-menu",petunjuk:"h-petunjuk",adv:"h-adv",learn:"h-learn",story:"h-story"}; /* file di folder audio */
 
-/* ---- Placeholder Angkasa (siluet polos, wajah sengaja dikosongkan) ---- */
-var ANGKASA_SVG = '<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Angkasa (placeholder)">'+
- '<rect x="22" y="62" width="76" height="62" rx="20" fill="#303477"/>'+
- '<rect x="30" y="68" width="60" height="64" rx="22" fill="#fff"/>'+
- '<rect x="46" y="84" width="28" height="18" rx="6" fill="#8FE3CE"/><circle cx="54" cy="93" r="3" fill="#303477"/><circle cx="66" cy="93" r="3" fill="#fff"/>'+
- '<rect x="12" y="74" width="20" height="46" rx="10" fill="#fff"/><rect x="88" y="74" width="20" height="46" rx="10" fill="#fff"/>'+
- '<rect x="88" y="108" width="20" height="9" rx="4" fill="#8FE3CE"/><circle cx="14" cy="124" r="8" fill="#303477"/><circle cx="106" cy="124" r="8" fill="#303477"/>'+
- '<rect x="36" y="124" width="18" height="34" rx="9" fill="#fff"/><rect x="66" y="124" width="18" height="34" rx="9" fill="#fff"/>'+
- '<rect x="32" y="148" width="26" height="16" rx="8" fill="#303477"/><rect x="62" y="148" width="26" height="16" rx="8" fill="#303477"/>'+
- '<circle cx="60" cy="42" r="38" fill="#fff"/><circle cx="60" cy="42" r="38" fill="none" stroke="#8FE3CE" stroke-width="5"/>'+
- '<ellipse cx="60" cy="44" rx="25" ry="27" fill="#d6d3f5"/><ellipse cx="60" cy="44" rx="25" ry="27" fill="none" stroke="#303477" stroke-width="3" stroke-dasharray="3 5"/>'+
- '<rect x="52" y="76" width="16" height="6" rx="3" fill="#8FE3CE"/></svg>';
-document.querySelectorAll(".js-angkasa").forEach(function(n){ n.innerHTML = ANGKASA_SVG; });
+var $=function(s){return document.querySelector(s)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function tryImgs(a,ok){(function n(i){if(i>=a.length)return;var m=new Image();m.onload=function(){ok(a[i])};m.onerror=function(){n(i+1)};m.src=a[i]})(0)}
 
-/* ---- Pakai gambar asli kalau ada ---- */
-function tryImg(src, ok){ var i = new Image(); i.onload = function(){ ok(src); }; i.src = src; }
-tryImg(ASSETS.angkasa, function(s){ document.querySelectorAll(".js-angkasa").forEach(function(n){ n.innerHTML = '<img src="'+s+'" alt="Angkasa">'; }); });
-tryImg(ASSETS.background, function(s){ var b = document.getElementById("bgimg"); b.style.backgroundImage = "url("+s+")"; b.classList.add("on"); });
-["adv","learn","story"].forEach(function(k){
-  tryImg(ASSETS[k], function(s){ var a = document.getElementById("art-"+k); a.style.backgroundImage = "url("+s+")"; a.parentNode.parentNode.classList.add("hasart"); });
-});
+/* Angkasa (placeholder polos, wajah dikosongkan) */
+var AS='<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Angkasa"><rect x="22" y="62" width="76" height="62" rx="20" fill="#303477"/><rect x="30" y="68" width="60" height="64" rx="22" fill="#fff"/><rect x="46" y="84" width="28" height="18" rx="6" fill="#8FE3CE"/><circle cx="54" cy="93" r="3" fill="#303477"/><circle cx="66" cy="93" r="3" fill="#fff"/><rect x="12" y="74" width="20" height="46" rx="10" fill="#fff"/><rect x="88" y="74" width="20" height="46" rx="10" fill="#fff"/><rect x="88" y="108" width="20" height="9" rx="4" fill="#8FE3CE"/><circle cx="14" cy="124" r="8" fill="#303477"/><circle cx="106" cy="124" r="8" fill="#303477"/><rect x="36" y="124" width="18" height="34" rx="9" fill="#fff"/><rect x="66" y="124" width="18" height="34" rx="9" fill="#fff"/><rect x="32" y="148" width="26" height="16" rx="8" fill="#303477"/><rect x="62" y="148" width="26" height="16" rx="8" fill="#303477"/><circle cx="60" cy="42" r="38" fill="#fff"/><circle cx="60" cy="42" r="38" fill="none" stroke="#8FE3CE" stroke-width="5"/><ellipse cx="60" cy="44" rx="25" ry="27" fill="#d6d3f5"/></svg>';
+document.querySelectorAll(".js-angkasa").forEach(function(n){n.innerHTML=AS});
+tryImgs(ASSETS.angkasa,function(s){document.querySelectorAll(".js-angkasa").forEach(function(n){n.innerHTML='<img src="'+s+'" alt="Angkasa">'})});
+tryImgs(ASSETS.background,function(s){var b=$("#bgimg");b.style.backgroundImage="url("+s+")";b.classList.add("on")});
+["adv","learn","story"].forEach(function(k){tryImgs(ASSETS[k],function(s){var g=$(".g-"+(k=="adv"?"adv":k)+" .art");g.classList.add("has");g.querySelector("img").src=s})});
 
-/* ---- Bintang ---- */
-var sp = document.getElementById("space");
-sp.innerHTML = '<i class="neb n1"></i><i class="neb n2"></i><i class="neb n3"></i><i class="planet pl1"></i><i class="planet pl2"></i><i class="planet pl3"></i>';
-for (var s = 0; s < 55; s++){
-  var st = document.createElement("i"); st.className = "star";
-  st.style.left = Math.random()*100+"%"; st.style.top = Math.random()*100+"%";
-  st.style.animationDelay = (Math.random()*3)+"s"; st.style.animationDuration = (2+Math.random()*3)+"s";
-  if (Math.random() < .2){ st.style.width = st.style.height = "5px"; }
-  sp.appendChild(st);
-}
+/* Latar */
+var sp=$("#space");sp.innerHTML='<i class="neb" style="width:70%;aspect-ratio:1;left:-20%;top:8%;background:#7951A8"></i><i class="neb" style="width:60%;aspect-ratio:1;right:-25%;top:50%;background:#2d8f9c;animation-delay:-6s"></i><i class="planet" style="width:28%;aspect-ratio:1;right:-8%;top:4%;background:radial-gradient(circle at 32% 30%,#ffe9a8,#e6a64a 45%,#8a4b2a)"></i><i class="planet" style="width:20%;aspect-ratio:1;left:-6%;bottom:34%;background:radial-gradient(circle at 35% 30%,#d9fff3,#8FE3CE 45%,#2a8c86);animation-delay:-5s"></i>';
+for(var s=0;s<50;s++){var st=el("i","star");st.style.left=Math.random()*100+"%";st.style.top=Math.random()*100+"%";st.style.animationDelay=Math.random()*3+"s";sp.append(st)}
 
-/* ---- Pindah layar ---- */
-var cur = null;
-function show(id){
-  if (cur){ var o = document.getElementById(cur); o.classList.remove("vis"); (function(x){ setTimeout(function(){ if (cur !== x.id) x.classList.remove("show"); }, 450); })(o); }
-  var n = document.getElementById(id); n.classList.add("show");
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.classList.add("vis"); }); });
-  cur = id;
-  if (audioOn) music(id === "welcome" ? "welcome" : "menu");
-}
+/* ===== Suara: rekaman (folder audio) + musik dari kode ===== */
+var ac,master,timer,mode,muted=false,step=0,cur,vo=null,pend=null,busy=0,idle;
+try{muted=localStorage.getItem("gpa-mute")=="1"}catch(e){}
+function voice(n,done){var d=0;function f(){if(!d){d=1;done&&done()}}
+  if(vo){try{vo.pause()}catch(e){}}
+  if(muted){if(done)setTimeout(f,500);return}
+  try{vo=new Audio("audio/"+n+".mp3");vo.onended=f;vo.onerror=function(){setTimeout(f,500)};if(done)setTimeout(f,3000);
+    var p=vo.play();if(p&&p.catch)p.catch(function(){pend=n;if(done)setTimeout(f,300)})}catch(e){f()}}
+document.addEventListener("pointerdown",function(){if(pend){var n=pend;pend=null;voice(n)}},true);
+function initAudio(){if(ac){if(ac.state=="suspended"&&!muted)ac.resume();return}
+  var C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();master.gain.value=muted?0:.25;master.connect(ac.destination)}
+function tone(f,t,d,ty,v){var o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+var SONG={welcome:{ms:230,l:[523,659,784,880,784,659,587,659,523,784,880,1047,880,784,659,587],b:[262,262,330,330,294,294,392,392],ty:"triangle"},
+  menu:{ms:190,l:[293,349,440,523,440,349,392,440,293,349,440,587,523,440,392,349],b:[147,147,175,175,131,131,196,196],ty:"sawtooth"}};
+function music(m){if(!ac||m==mode&&timer)return;clearInterval(timer);mode=m;step=0;var S=SONG[m],saw=S.ty=="sawtooth";
+  timer=setInterval(function(){if(muted||ac.state!="running")return;var t=ac.currentTime+.03,i=step%16;tone(S.l[i],t,.26,saw?"triangle":"sine",.16);if(i%2==0)tone(S.b[i/2%8],t,.4,saw?"sawtooth":"sine",saw?.05:.1);step++},S.ms)}
+function blip(f){if(!ac||muted)return;var t=ac.currentTime;tone(f,t,.12,"square",.08);tone(f*1.5,t+.07,.16,"square",.06)}
+function paint(){document.querySelectorAll(".js-mute").forEach(function(b){b.textContent=muted?"🔇":"🔊"})}
+document.querySelectorAll(".js-mute").forEach(function(b){b.onclick=function(e){e.stopPropagation();initAudio();muted=!muted;try{localStorage.setItem("gpa-mute",muted?"1":"0")}catch(x){}
+  if(master)master.gain.value=muted?0:.25;if(muted&&vo){try{vo.pause()}catch(x){}}else{if(ac)ac.resume();music(cur=="welcome"?"welcome":"menu");blip(988)}paint()}});paint();
+function first(){document.removeEventListener("pointerdown",first);initAudio();if(ac)ac.resume();music(cur=="welcome"?"welcome":"menu")}
+document.addEventListener("pointerdown",first);
+document.addEventListener("visibilitychange",function(){if(!ac)return;if(document.hidden)ac.suspend();else if(!muted)ac.resume()});
 
-/* ---- Suara (dibuat dari kode, tanpa file audio) ---- */
-var ac = null, master = null, timer = null, mode = null, muted = false, audioOn = false, step = 0;
-try { muted = localStorage.getItem("gpa-mute") === "1"; } catch(e){}
-function initAudio(){
-  if (ac) { if (ac.state === "suspended" && !muted) ac.resume(); return; }
-  var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination);
-}
-function tone(f, t, d, type, v){
-  var o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t+.02); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.05);
-}
-var SONG = {
-  welcome: { ms: 230, lead: [523,659,784,880,784,659,587,659,523,784,880,1047,880,784,659,587], bass: [262,262,330,330,294,294,392,392], type: "triangle" },
-  menu:    { ms: 190, lead: [293,349,440,523,440,349,392,440,293,349,440,587,523,440,392,349], bass: [147,147,175,175,131,131,196,196], type: "sawtooth" }
-};
-function music(m){
-  if (!ac || m === mode && timer) return;
-  clearInterval(timer); timer = null; mode = m; step = 0;
-  var S = SONG[m];
-  timer = setInterval(function(){
-    if (muted || ac.state !== "running") return;
-    var t = ac.currentTime + .03, i = step % 16;
-    tone(S.lead[i], t, .26, S.type === "sawtooth" ? "triangle" : "sine", .16);
-    if (i % 2 === 0) tone(S.bass[(i/2) % 8], t, .4, S.type === "sawtooth" ? "sawtooth" : "sine", S.type === "sawtooth" ? .05 : .1);
-    step++;
-  }, S.ms);
-}
-function blip(f){ if (!ac || muted) return; var t = ac.currentTime; tone(f||880, t, .12, "square", .08); tone((f||880)*1.5, t+.07, .16, "square", .06); }
-function say(txt){
-  try { if (muted || !window.speechSynthesis) return; speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(txt); u.lang = "id-ID"; u.rate = .9; speechSynthesis.speak(u); } catch(e){}
-}
-function paintMute(){ document.querySelectorAll(".js-mute").forEach(function(b){ b.textContent = muted ? "🔇" : "🔊"; }); }
-document.querySelectorAll(".js-mute").forEach(function(b){
-  b.addEventListener("click", function(e){
-    e.stopPropagation(); initAudio(); muted = !muted;
-    try { localStorage.setItem("gpa-mute", muted ? "1" : "0"); } catch(x){}
-    if (master) master.gain.value = muted ? 0 : .5;
-    if (muted){ try { speechSynthesis.cancel(); } catch(x){} } else { audioOn = true; if (ac) ac.resume(); music(cur === "welcome" ? "welcome" : "menu"); blip(988); }
-    paintMute();
-  });
-});
-paintMute();
-/* Suara baru mulai setelah sentuhan pertama (aturan browser) */
-function firstTouch(){
-  document.removeEventListener("pointerdown", firstTouch);
-  initAudio(); if (ac) ac.resume(); audioOn = true;
-  music(cur === "welcome" ? "welcome" : "menu");
-}
-document.addEventListener("pointerdown", firstTouch);
-document.addEventListener("visibilitychange", function(){ if (!ac) return; if (document.hidden) ac.suspend(); else if (!muted) ac.resume(); });
-
-/* ---- Tombol ---- */
-document.getElementById("start").addEventListener("click", function(){ blip(784); show("menu"); });
-document.getElementById("back").addEventListener("click", function(){ blip(523); show("welcome"); });
-document.getElementById("back2").addEventListener("click", function(){ blip(523); show("menu"); });
-document.getElementById("ok2").addEventListener("click", function(){ blip(523); show("menu"); });
-document.getElementById("soonOk").addEventListener("click", function(){ blip(659); document.getElementById("soonModal").classList.remove("show"); });
-document.querySelectorAll(".portal").forEach(function(p){
-  p.addEventListener("click", function(){
-    var w = p.getAttribute("data-w"); blip(w === "adv" ? 1047 : 698); say(p.getAttribute("data-say"));
-    if (w === "adv"){ if (ADVENTURE_URL) { location.href = ADVENTURE_URL; } else { show("adventure"); } }
-    else { document.getElementById("soonModal").classList.add("show"); }
-  });
-});
-
+/* ===== Layar ===== */
+function show(id){if(cur){var o=document.getElementById(cur);o.classList.remove("vis");(function(x){setTimeout(function(){if(cur!=x.id)x.classList.remove("show")},450)})(o)}
+  var n=document.getElementById(id);n.classList.add("show");requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.add("vis")})});
+  cur=id;clearTimeout(idle);if(ac)music(id=="welcome"?"welcome":"menu");
+  if(id=="menu"){voice(VOICE.menu);idle=setTimeout(function(){voice(VOICE.petunjuk)},8000)}}
+$("#say").onclick=function(e){e.stopPropagation();initAudio();voice(VOICE.sapa)};
+$("#start").onclick=function(){initAudio();blip(784);show("menu")};
+$("#back").onclick=function(){blip(523);show("welcome")};
+document.querySelectorAll(".gate").forEach(function(g){g.onclick=function(){if(busy)return;var w=g.dataset.w,u={adv:ADVENTURE_URL,learn:LEARNING_URL,story:STORY_URL}[w];
+  clearTimeout(idle);if(!u){var t=$("#toast");t.textContent="Dunia ini masih disiapkan, tunggu ya!";t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2000);return}
+  busy=1;initAudio();blip(988);voice(VOICE[w],function(){location.href=u})}});
+window.addEventListener("pageshow",function(){busy=0});
 show("welcome");
 </script>
 </body>
