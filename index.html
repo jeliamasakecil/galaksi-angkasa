@@ -164,7 +164,7 @@ document.querySelectorAll(".gate").forEach(function(g){g.onclick=function(){if(b
   clearTimeout(idle);if(!u){var t=$("#toast");t.textContent="Dunia ini masih disiapkan, tunggu ya!";t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2000);return}
   busy=1;initAudio();blip(988);voice(VOICE[w],function(){location.href=u})}});
 window.addEventListener("pageshow",function(){busy=0});
-show("welcome");
+show(location.search.indexOf("menu=1")>-1?"menu":"welcome");
 </script>
 </body>
 </html>
