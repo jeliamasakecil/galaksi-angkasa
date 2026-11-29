@@ -1,19 +1,110 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1d5fa8"><title>Learning World</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet"></head>
-<body><div id="stage"></div>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learning World</title>
+<style>
+:root{--indigo:#303477;--ungu:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--emas:#F5C84B;--s:clamp(70px,21vw,104px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#BFEFE6;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--indigo);user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#field{position:fixed;inset:0;transition:opacity .35s,filter .35s}
+#field.dim{opacity:.25;filter:blur(2px);pointer-events:none}
+.pl{position:absolute;width:var(--s);transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.fl{display:flex;flex-direction:column;align-items:center;gap:3px;animation:fl var(--d,6s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes fl{from{transform:translate(-5px,-8px) rotate(-3deg)}to{transform:translate(6px,8px) rotate(3deg)}}
+.ball{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;display:grid;place-items:center;font-size:2.2rem;
+ background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));
+ box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 22px rgba(255,255,255,.5),0 8px 14px rgba(48,52,119,.22)}
+.ball img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{font-size:.78rem;font-weight:700;text-shadow:0 0 6px #fff,0 0 3px #fff;white-space:nowrap}
+.st{display:flex;gap:1px;font-size:.62rem;filter:drop-shadow(0 0 2px #fff)}
+.st i{font-style:normal;opacity:.35;filter:grayscale(1)}.st i.on{opacity:1;filter:none}
+#shade{position:fixed;inset:0;display:none;place-items:center;background:rgba(48,52,119,.55);backdrop-filter:blur(3px)}
+#shade.on{display:grid}
+#big{display:flex;flex-direction:column;align-items:center;gap:10px;animation:grow .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes grow{from{transform:scale(.25);opacity:0}to{transform:none;opacity:1}}
+#big .ball{width:min(74vw,52dvh,360px);font-size:5rem;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+#big .nm{font-size:1.3rem;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#big .st{font-size:1.1rem}
+#back{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:48px;height:48px;border-radius:50%;border:0;font-size:1.4rem;background:#fff;color:var(--indigo);box-shadow:0 3px 10px rgba(48,52,119,.3);cursor:pointer;z-index:5}
+#toast{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:var(--indigo);color:#fff;padding:10px 18px;border-radius:20px;font-size:.95rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+#cek{position:fixed;inset:0;background:#fff;color:#222;padding:16px;overflow:auto;font:14px/1.5 monospace;z-index:20}
+@media(prefers-reduced-motion:reduce){.fl,#big .ball,#big{animation:none}}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<div id="field"></div>
+<div id="shade"><div id="big"></div></div>
+<button id="back" aria-label="Kembali">&#9664;</button>
+<div id="toast"></div>
 <script>
-/* ===== PENGATURAN LEARNING WORLD =====
-   reader: isi alamat halaman permainan belajar kalau sudah dibuat (mis. "latihan.html"). Kosong = semua kartu terkunci.
-   Kartu terbuka otomatis kalau file data (data) sudah ada di GitHub. */
-window.CFG={title:"Learning World",sub:"Main sambil belajar!",home:"index.html",c1:"#3f8cff",c2:"#1d3f8f",
- bg:"assets/learn-bg.webp",num:false,reader:"",vmenu:"l-menu",vsoon:"h-soon",
- soon:"Hai, Petualang! Dunia ini masih sedang dipersiapkan. Tunggu ya, sebentar lagi akan ada petualangan baru untukmu!",
- items:[
-  {id:"membaca",name:"Membaca",e:"📚",a:"#3a7fd0",b:"#7cc4ff",img:"assets/learn-membaca.webp",data:"data/learning/membaca.json"},
-  {id:"menulis",name:"Menulis",e:"✏️",a:"#2a9d7a",b:"#8FE3CE",img:"assets/learn-menulis.webp",data:"data/learning/menulis.json"},
-  {id:"berhitung",name:"Berhitung",e:"🧮",a:"#e8a21a",b:"#ffd36b",img:"assets/learn-berhitung.webp",data:"data/learning/berhitung.json"},
-  {id:"bentuk",name:"Bentuk dan Pola",e:"🔷",a:"#7951A8",b:"#b894e8",img:"assets/learn-bentuk.webp",data:"data/learning/bentuk.json"},
-  {id:"logika",name:"Logika",e:"🤖",a:"#1f9aa8",b:"#6fe0e8",img:"assets/learn-logika.webp",data:"data/learning/logika.json"},
-  {id:"karakter",name:"Karakter",e:"💖",a:"#d9649a",b:"#ffb4a8",img:"assets/learn-karakter.webp",data:"data/learning/karakter.json"}]};
-</script><script src="menu.js"></script></body></html>
+/* ===== PENGATURAN ===== */
+const CFG={
+ ASSETS:"assets/", AUDIO:"audio/", HOME:"index.html?menu=1", BG:"learn-bg",
+ /* Buka kartu: isi alamat halaman soalnya, contoh  membaca:"belajar.html?id=membaca"  */
+ reader:{},
+ planets:[
+  {id:"membaca",nama:"Membaca",img:"learn-membaca",au:"l-p1",e:"📖",c1:"#F9B4D1",c2:"#B66AC9",x:30,y:11,d:6.2,dl:0},
+  {id:"menulis",nama:"Menulis",img:"learn-menulis",au:"l-p2",e:"✏️",c1:"#B9F2E3",c2:"#3FB7A0",x:68,y:26,d:7.1,dl:-2},
+  {id:"berhitung",nama:"Berhitung",img:"learn-berhitung",au:"l-p3",e:"🔢",c1:"#FFE08A",c2:"#F0A030",x:32,y:41,d:5.6,dl:-1},
+  {id:"bentuk",nama:"Bentuk dan Pola",img:"learn-bentuk",au:"l-p4",e:"🔷",c1:"#A9B5FF",c2:"#4A52B8",x:66,y:56,d:6.8,dl:-3},
+  {id:"logika",nama:"Logika",img:"learn-logika",au:"l-p5",e:"🧩",c1:"#D9B8F5",c2:"#7951A8",x:30,y:71,d:7.4,dl:-1.5},
+  {id:"karakter",nama:"Karakter",img:"learn-karakter",au:"l-p6",e:"😊",c1:"#FFC2D9",c2:"#E8629A",x:68,y:86,d:6.0,dl:-4}
+ ]
+};
+/* ===== ALAT BANTU ===== */
+const EX=["webp","png","jpg"],$=s=>document.querySelector(s);
+function pic(img,name){let i=0;img.onerror=()=>{if(++i<EX.length)img.src=CFG.ASSETS+name+"."+EX[i];else{img.onerror=null;img.style.display="none"}};img.src=CFG.ASSETS+name+"."+EX[0]}
+const muted=()=>{try{return localStorage.getItem("gpa-mute")==="1"}catch(e){return false}};
+let au=null,pend=null;
+function stopA(){pend=null;if(au){au.pause();au=null}}
+function say(n){stopA();if(muted())return;const a=new Audio(CFG.AUDIO+n+".mp3");au=a;a.play().catch(()=>{if(au===a)pend=a})}
+addEventListener("pointerdown",()=>{if(pend){pend.play().catch(()=>{});pend=null}});
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
+const prog=()=>{try{return JSON.parse(localStorage.getItem("gpa-learn"))||{}}catch(e){return{}}};
+const stars=n=>[0,1,2,3,4].map(i=>`<i class="${i<n?"on":""}">⭐</i>`).join("");
+/* ===== TAMPILAN ===== */
+pic($("#bg"),CFG.BG);
+const P=prog();
+$("#field").innerHTML=CFG.planets.map((p,i)=>`
+ <button class="pl" data-i="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.nama}">
+  <div class="fl" style="--d:${p.d}s;--dl:${p.dl}s">
+   <div class="ball" style="--c1:${p.c1};--c2:${p.c2}">${p.e}<img alt=""></div>
+   <span class="nm">${p.nama}</span><span class="st">${stars(P[p.id]||0)}</span>
+  </div></button>`).join("");
+document.querySelectorAll(".pl").forEach((b,i)=>pic(b.querySelector("img"),CFG.planets[i].img));
+let open=-1;
+function show(i){
+ const p=CFG.planets[i];open=i;
+ $("#big").innerHTML=`<div class="ball" style="--c1:${p.c1};--c2:${p.c2}">${p.e}<img alt=""></div><span class="nm">${p.nama}</span><span class="st">${stars(P[p.id]||0)}</span>`;
+ pic($("#big img"),p.img);
+ $("#shade").classList.add("on");$("#field").classList.add("dim");
+ say(p.au);
+}
+function close(){open=-1;stopA();$("#shade").classList.remove("on");$("#field").classList.remove("dim")}
+function enter(){
+ const p=CFG.planets[open],url=CFG.reader[p.id];
+ if(!url){toast("Masih disiapkan ya!");say("h-soon");return}
+ stopA();location.href=url;
+}
+$("#field").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b)show(+b.dataset.i)});
+$("#shade").addEventListener("click",e=>{if(e.target.closest("#big .ball"))enter();else close()});
+$("#back").addEventListener("click",()=>{if(open>=0)close();else{stopA();location.href=CFG.HOME}});
+/* ===== MODE CEK: learning.html?cek=1 ===== */
+if(/cek=1/.test(location.search)){
+ const hit=async u=>{try{return (await fetch(u,{method:"HEAD"})).ok}catch(e){return false}};
+ (async()=>{const miss=[];
+  for(const n of [CFG.BG,...CFG.planets.map(p=>p.img)]){let ok=false;for(const x of EX)if(await hit(CFG.ASSETS+n+"."+x)){ok=true;break}if(!ok)miss.push("assets/"+n+" (.webp/.png/.jpg)")}
+  for(const p of CFG.planets)if(!await hit(CFG.AUDIO+p.au+".mp3"))miss.push("audio/"+p.au+".mp3");
+  const d=document.createElement("div");d.id="cek";
+  d.innerHTML="<b>Cek file Learning</b><br>"+(miss.length?"Belum ada:<br>"+miss.join("<br>"):"Semua file lengkap ✅");
+  document.body.appendChild(d)})();
+}
+</script>
+</body>
+</html>
