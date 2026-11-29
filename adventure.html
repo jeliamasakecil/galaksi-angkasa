@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#303477">
 <title>Adventure World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--indigo:#303477;--purple:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--gold:#FFD36B;--deep:#14163f}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0c0e2b;overflow:hidden;font-family:"Trebuchet MS",Nunito,ui-rounded,system-ui,sans-serif;color:#fff}
+html,body{height:100%;background:#0c0e2b;overflow:hidden;font-family:Fredoka,"Trebuchet MS",ui-rounded,system-ui,sans-serif;color:#fff}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #stage{position:relative;width:min(100vw,520px);height:100dvh;margin:0 auto;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#4a3d93,var(--indigo) 35%,var(--deep))}
@@ -96,15 +98,44 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 #toast{position:absolute;left:14px;right:14px;top:78px;z-index:40;padding:12px 14px;border-radius:20px;background:#fff;color:var(--indigo);font-weight:900;text-align:center;font-size:17px;box-shadow:0 8px 20px #0007;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
+
+/* ===== MENU PETA ===== */
+#stage{--u:min(1vw,5.2px)}
+.abg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s}.abg.on{opacity:1}
+#mapsc{padding:0}
+#map{position:relative;width:100%}
+#map svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.p0{fill:none;stroke:#ffd36b33;stroke-width:6;stroke-linecap:round}
+.p1{fill:none;stroke:#ffd36b;stroke-width:1.1;stroke-dasharray:2.4 3.2;stroke-linecap:round;animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-11.2}}
+.dc{position:absolute;opacity:.5;pointer-events:none;animation:fl 6s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(calc(var(--u)*2.5))}}
+@keyframes hov{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
+.nd{position:absolute;display:block;width:calc(var(--u)*36);text-align:center;transform:translate(-50%,calc(var(--d)*-.5));z-index:2}
+.nd:active .med{transform:scale(.92)}
+.med{position:relative;display:block;width:var(--d);aspect-ratio:1;margin:0 auto;border-radius:50%;background-size:cover;background-position:center;border:3px solid #fff8;box-shadow:0 6px 16px #0007;transition:transform .12s}
+.ee{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--d)*.5);filter:drop-shadow(0 3px 4px #0006)}
+.gl{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,#ffd36b,transparent 66%);opacity:0;z-index:-1}
+.open .med{border:4px solid var(--gold)}
+.open .gl{opacity:.65;animation:pl 2.4s infinite}
+.lock .med{filter:saturate(.3) brightness(.72);border-color:#fff5}
+.k{position:absolute;right:-4%;bottom:-2%;font-size:calc(var(--u)*5.5);filter:drop-shadow(0 2px 3px #000)}
+.nm{display:block;margin:calc(var(--u)*1.2) auto 0;width:max-content;max-width:calc(var(--u)*34);padding:.2em .7em;border-radius:12px;background:#000b;font-size:calc(var(--u)*3.3);font-weight:700;line-height:1.2}
+.open .nm{background:linear-gradient(180deg,#ffd36b,#e69b2a);color:#3b2a00;font-size:calc(var(--u)*4.4)}
+.lock .nm{opacity:.85}
+.go{display:inline-block;margin-top:calc(var(--u)*1);padding:.1em .9em;border-radius:99px;background:#fff;color:var(--indigo);font-size:calc(var(--u)*4);font-weight:700;animation:pl 2s infinite}
+.ang{position:absolute;left:4%;width:calc(var(--u)*26);z-index:3;animation:hov 4s ease-in-out infinite alternate;filter:drop-shadow(0 8px 14px #0008);font-size:calc(var(--u)*20);text-align:center}
+.ang img{width:100%;display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div class="abg" id="abg"></div>
   <div id="space"></div>
   <section class="scr on" id="menu">
     <header class="hd"><button class="rb" id="bk0" aria-label="Kembali">⬅️</button><h1>Adventure World<br>Pilih petualanganmu!</h1></header>
-    <div class="sc"><div class="grid" id="grid"></div></div>
+    <div class="sc" id="mapsc"><div id="map"></div></div>
   </section>
   <section class="scr" id="levels">
     <header class="hd"><button class="rb" id="bk1" aria-label="Kembali">⬅️</button><h1>GALAKSI 6<br>Misi Menyelamatkan Planet</h1><span id="pts"></span></header>
@@ -121,7 +152,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 /* ===== PENGATURAN: gambar kartu tema =====
    Upload ke folder assets dengan nama: tema-galaksi6.webp, tema-dino.webp, tema-ocean.webp, dst.
    (id tema ada di daftar TH di bawah). Kalau belum ada, dipakai gradasi + emoji. */
-var HOME = "index.html";
+var HOME = "index.html?menu=1";
 /* id, judul, emoji, warna1, warna2 */
 var TH = [
  ["galaksi6","Misi Menyelamatkan Planet","🚀","#4a3d93","#7951A8"],["dino","Penjaga Telur Terakhir","🦖","#2f8f4e","#9ad65a"],
@@ -146,14 +177,31 @@ function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();v
 var sp=$("#space");sp.innerHTML='<i class="neb" style="width:70%;aspect-ratio:1;left:-20%;top:8%;background:#7951A8"></i><i class="neb" style="width:60%;aspect-ratio:1;right:-25%;top:50%;background:#2d8f9c;animation-delay:-6s"></i>';
 for(var s=0;s<40;s++){var st=el("i","star");st.style.left=Math.random()*100+"%";st.style.top=Math.random()*100+"%";st.style.animationDelay=Math.random()*3+"s";sp.append(st)}
 
-/* ===== MENU 12 TEMA ===== */
-var grid=$("#grid");
-TH.forEach(function(t){
-  var o=OPEN[t[0]],b=el("button","tc "+(o?"open":"lock"),'<span class="e">'+t[2]+'</span>'+(o?"":'<span class="k">🔒</span>')+'<b>'+t[1]+'</b>');
-  b.style.backgroundImage="linear-gradient(160deg,"+t[3]+","+t[4]+")";b.setAttribute("aria-label",t[1]);
-  var im=new Image();im.onload=function(){b.style.backgroundImage="url(assets/tema-"+t[0]+".webp),linear-gradient(160deg,"+t[3]+","+t[4]+")";b.firstChild.style.display="none"};im.src="assets/tema-"+t[0]+".webp";
-  b.onclick=function(){if(o){blip([784,988]);say(t[1]);levels()}else{blip([220]);toast("Terkunci! Kumpulkan bintang dari Latihan untuk membukanya.")}};
-  grid.append(b)});
+/* ===== MENU PETA 12 TEMA ===== */
+/* Gambar: assets/adventure-bg.webp (latar), assets/tema-<id>.webp (medali), suara: audio/a-menu.mp3, audio/a-kunci.mp3 */
+var vo=null,pend=null;
+function voice(n){if(vo){try{vo.pause()}catch(e){}}if(muted)return;try{vo=new Audio("audio/"+n+".mp3");var p=vo.play();if(p&&p.catch)p.catch(function(){pend=n})}catch(e){}}
+document.addEventListener("pointerdown",function(){if(pend){var n=pend;pend=null;voice(n)}},true);
+function ti(a,ok){(function n(i){if(i>=a.length)return;var m=new Image();m.onload=function(){ok(a[i])};m.onerror=function(){n(i+1)};m.src=a[i]})(0)}
+ti(["assets/adventure-bg.webp","assets/background.webp"],function(u){var b=$("#abg");b.style.backgroundImage="url("+u+")";b.classList.add("on");$("#space").style.display="none"});
+var map=$("#map"),mapsc=$("#mapsc"),MH=366,XS=[60,28,72,30,70,28,72,30,70,28,72,50],Y0=321,GAP=27;
+var pts=TH.map(function(t,i){return{x:XS[i],y:Y0-i*GAP}});
+var dd="M"+pts[0].x+" "+pts[0].y;
+for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],my=(a.y+b.y)/2;dd+=" C"+a.x+" "+my+" "+b.x+" "+my+" "+b.x+" "+b.y}
+map.style.height="calc(var(--u)*"+MH+")";
+map.innerHTML='<svg viewBox="0 0 100 '+MH+'"><path class="p0" d="'+dd+'"/><path class="p1" d="'+dd+'"/></svg>';
+["⭐","☁️","✨","🪐","🎈","🌙","⭐","☁️","✨","🌟","🪐","☁️"].forEach(function(e,i){var c=el("span","dc",e);c.style.left=(6+Math.random()*80)+"%";c.style.top="calc(var(--u)*"+(10+i*29+Math.random()*10)+")";c.style.fontSize="calc(var(--u)*"+(5+Math.random()*4)+")";c.style.animationDelay=(-Math.random()*6)+"s";map.append(c)});
+TH.forEach(function(t,i){var o=OPEN[t[0]],p=pts[i],d=o?38:Math.round(25-i*.5),
+  n=el("button","nd "+(o?"open":"lock"),'<span class="med"><i class="gl"></i><span class="ee">'+t[2]+'</span>'+(o?"":'<span class="k">🔒</span>')+'</span><span class="nm">'+t[1]+'</span>'+(o?'<span class="go">Main!</span>':""));
+  n.style.left=p.x+"%";n.style.top="calc(var(--u)*"+p.y+")";n.style.setProperty("--d","calc(var(--u)*"+d+")");n.setAttribute("aria-label",t[1]+(o?"":", terkunci"));
+  var m=n.querySelector(".med");m.style.backgroundImage="linear-gradient(160deg,"+t[3]+","+t[4]+")";
+  ti(["assets/tema-"+t[0]+".webp"],function(u){m.style.backgroundImage="url("+u+"),linear-gradient(160deg,"+t[3]+","+t[4]+")";n.querySelector(".ee").style.display="none"});
+  n.onclick=function(){if(o){blip([784,988]);levels()}else{blip([220]);voice("a-kunci");toast("Dunia ini masih terkunci. Kumpulkan bintang dari Latihan untuk membukanya!")}};
+  map.append(n)});
+var ag=el("div","ang","🧑‍🚀");ag.style.top="calc(var(--u)*"+(Y0-16)+")";map.append(ag);
+ti(["assets/angkasa.webp","assets/angkasa-biasa.webp"],function(u){ag.innerHTML='<img src="'+u+'" alt="Angkasa">';ag.style.fontSize="0"});
+function toBottom(){requestAnimationFrame(function(){mapsc.scrollTop=mapsc.scrollHeight})}
+toBottom();voice("a-menu");
 $("#bk0").onclick=function(){location.href=HOME};
 
 /* ===== ALUR ===== */
@@ -171,7 +219,7 @@ function levels(){stopAll();var h="";
   $("#lv").innerHTML=h;$("#pts").textContent="⭐ "+SV.pts;
   document.querySelectorAll(".ms").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i>SV.done){blip([220]);toast("Selesaikan misi sebelumnya dulu, ya!")}else intro(i)}});
   scr("levels")}
-$("#bk1").onclick=function(){blip([523]);scr("menu")};
+$("#bk1").onclick=function(){blip([523]);scr("menu");toBottom()};
 $("#bk2").onclick=function(){blip([523]);levels()};
 $("#hintb").onclick=function(){toast("💡 "+MS[cur].h)};
 function intro(i){cur=i;var M=MS[i];
