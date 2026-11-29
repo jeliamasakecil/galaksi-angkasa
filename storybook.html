@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Storybook World</title>
 <style>
-:root{--indigo:#303477;--ungu:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--emas:#F5C84B;--w:clamp(150px,54vw,250px)}
+:root{--indigo:#303477;--ungu:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--emas:#F5C84B;--w:clamp(120px,40vw,190px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#2a1f55;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
@@ -21,7 +21,7 @@ html,body{height:100%;overflow:hidden;background:#2a1f55;font-family:"Trebuchet 
 .bk.noimg .ft{display:flex}
 .stamp{position:absolute;top:-9px;right:-9px;width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE98A,var(--emas));display:none;place-items:center;font-size:clamp(.8rem,4vw,1.2rem);box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:3}
 .bk.done .stamp{display:grid}
-.bk.open{transform:translate(0,0) scale(1.3)!important;opacity:1!important}
+.bk.open{transform:translate(0,0) scale(1.15)!important;opacity:1!important}
 #car.go .bk:not(.open){opacity:0!important}
 #ttl{position:fixed;left:0;right:0;top:75%;text-align:center;padding:0 22%;font-size:clamp(.9rem,3.8vw,1.15rem);font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6);min-height:2.6em;transition:opacity .25s}
 .ar{position:fixed;top:63%;width:52px;height:52px;border-radius:50%;border:0;font-size:1.3rem;background:rgba(255,255,255,.92);color:var(--indigo);box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;z-index:4}
@@ -79,7 +79,7 @@ function layout(){
  books.forEach((b,i)=>{
   let d=((i-cur)%N+N)%N;if(d>N/2)d-=N;
   const a=d*.62,c=Math.cos(a),abs=Math.abs(d);
-  b.style.transform=`translate(${Math.sin(a)*W*.62}px,${-(1-c)*50}px) scale(${.45+.55*c})`;
+  b.style.transform=`translate(${Math.sin(a)*W*.52}px,${-(1-c)*90}px) scale(${.45+.55*c})`;
   b.style.opacity=abs===0?1:abs===1?.85:abs===2?.5:0;
   b.style.filter=`brightness(${1-.2*abs})`;
   b.style.zIndex=100-abs*10;
