@@ -94,10 +94,6 @@ async function enter(){
  if(!ok){toast("Masih disiapkan ya!");say("h-soon");return}
  stopA();location.href=url;
 }
- const p=CFG.planets[open],url=CFG.reader[p.id];
- if(!url){toast("Masih disiapkan ya!");say("h-soon");return}
- stopA();location.href=url;
-}
 $("#field").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b)show(+b.dataset.i)});
 $("#shade").addEventListener("click",e=>{if(e.target.closest("#big .ball"))enter();else close()});
 $("#back").addEventListener("click",()=>{if(open>=0)close();else{stopA();location.href=CFG.HOME}});
