@@ -47,7 +47,7 @@ html,body{height:100%;overflow:hidden;background:#BFEFE6;font-family:"Trebuchet 
 const CFG={
  ASSETS:"assets/", AUDIO:"audio/", HOME:"index.html?menu=1", BG:"learn-bg",
  /* Buka kartu: isi alamat halaman soalnya, contoh  membaca:"belajar.html?id=membaca"  */
- reader:{},
+ reader:{membaca:"belajar-membaca.html",menulis:"belajar-menulis.html",berhitung:"belajar-berhitung.html",bentuk:"belajar-bentuk.html",logika:"belajar-logika.html",karakter:"belajar-karakter.html"},
  planets:[
   {id:"membaca",nama:"Membaca",img:"learn-membaca",au:"l-p1",e:"📖",c1:"#F9B4D1",c2:"#B66AC9",x:42,y:11,d:6.2,dl:0},
   {id:"menulis",nama:"Menulis",img:"learn-menulis",au:"l-p2",e:"✏️",c1:"#B9F2E3",c2:"#3FB7A0",x:58,y:26,d:7.1,dl:-2},
@@ -88,6 +88,12 @@ function show(i){
 }
 function close(){open=-1;stopA();$("#shade").classList.remove("on");$("#field").classList.remove("dim")}
 function enter(){
+ const p=CFG.planets[open],url=CFG.reader[p.id];
+ let ok=false;
+ if(url){try{ok=(await fetch(url,{method:"HEAD",cache:"no-store"})).ok}catch(e){}}
+ if(!ok){toast("Masih disiapkan ya!");say("h-soon");return}
+ stopA();location.href=url;
+}
  const p=CFG.planets[open],url=CFG.reader[p.id];
  if(!url){toast("Masih disiapkan ya!");say("h-soon");return}
  stopA();location.href=url;
