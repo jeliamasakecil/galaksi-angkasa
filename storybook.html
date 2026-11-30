@@ -103,12 +103,6 @@ async function openBook(){
  books[cur].classList.add("open");car.classList.add("go");
  setTimeout(()=>{location.href=url},450);
 }
- if(busy)return;stopA();
- const url=CFG.reader;
- if(!url){toast("Masih disiapkan ya!");say("h-soon");return}
- busy=true;books[cur].classList.add("open");car.classList.add("go");
- setTimeout(()=>{location.href=url.replace("{n}",pad(cur+1))},450);
-}
 /* geser & ketuk */
 let sx=null;
 car.addEventListener("pointerdown",e=>{sx=e.clientX});
