@@ -463,6 +463,7 @@ function cek(){var im_=["latar-pembuka","latar-level1","latar-level2","latar-lev
   au.forEach(function(n){p=p.then(function(){return hit(CFG.A+n+".mp3")}).then(function(a){if(!a)miss.push("audio/"+n+".mp3")})});
   p.then(function(){var d=el("div","","");d.id="cek";d.innerHTML="<b>Cek file Galaksi 6</b><br>"+(miss.length?"Belum ada ("+miss.length+"):<br>"+miss.join("<br>"):"Semua file lengkap ✅");document.body.append(d)})}
 /* ===== MULAI ===== */
+if(/reset=1/.test(location.search)){SV={done:0,pts:0,sl:0,cs:0};save()}
 if(/cek=1/.test(location.search))cek();
 if(SV.done==0&&!SV.intro)story(INTRO,function(){SV.intro=1;save();levels(1)});else levels();
 
