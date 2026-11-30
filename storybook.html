@@ -93,7 +93,7 @@ function go(i){
  cur=((i%N)+N)%N;stopA();layout();
  timer=setTimeout(()=>say("s-t"+pad(cur+1)),CFG.DELAY);
 }
-function openBook(){
+async function openBook(){
  if(busy)return;stopA();
  const url=CFG.reader.replace("{n}",pad(cur+1));
  busy=true;
