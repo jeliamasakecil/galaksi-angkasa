@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Belajar Bentuk dan Pola</title>
+<style>
+:root{--indigo:#303477;--ungu:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--emas:#F5C84B;--s:clamp(84px,26vw,128px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#BFEFE6;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--indigo);user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));transition:opacity .35s,filter .35s}
+#wrap.dim{opacity:.25;filter:blur(2px);pointer-events:none}
+#head{display:flex;align-items:center;gap:10px;padding:4px 0 10px 58px;min-height:64px}
+#head img{height:64px;width:auto;display:block}
+#head h1{font-size:clamp(1.3rem,6vw,1.8rem);text-shadow:0 0 8px #fff,0 0 4px #fff}
+#back{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:48px;height:48px;border-radius:50%;border:0;font-size:1.4rem;background:#fff;color:var(--indigo);box-shadow:0 3px 10px rgba(48,52,119,.3);cursor:pointer;z-index:12}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--s),1fr));gap:18px 10px}
+.it{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px}
+.ball{width:var(--s);max-width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;display:grid;place-items:center;font-size:2.4rem;
+ background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));
+ box-shadow:0 0 0 3px rgba(255,255,255,.65),0 0 18px rgba(255,255,255,.5),0 7px 12px rgba(48,52,119,.22);transition:transform .15s}
+.ball img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.it:active .ball{transform:scale(.94)}
+.lk{position:absolute;right:2px;bottom:2px;font-size:1.2rem;z-index:2;display:none}
+.tn{font-size:clamp(1rem,4.6vw,1.25rem);font-weight:800;line-height:1.1;text-shadow:0 0 6px #fff,0 0 3px #fff}
+.tj{font-size:clamp(.68rem,3vw,.82rem);font-weight:600;line-height:1.2;text-align:center;text-shadow:0 0 6px #fff,0 0 3px #fff}
+.it.kunci .ball{filter:grayscale(.85) brightness(.9);opacity:.55}
+.it.kunci .lk{display:block}
+.it.buka .ball{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#shade{position:fixed;inset:0;display:none;place-items:center;background:rgba(48,52,119,.6);backdrop-filter:blur(3px);z-index:10;padding:16px}
+#shade.on{display:grid}
+#big{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:480px;animation:grow .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes grow{from{transform:scale(.25);opacity:0}to{transform:none;opacity:1}}
+#big .ball{width:min(66vw,40dvh,320px);font-size:5rem;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+#big .lk{font-size:2rem}
+#big .tn{font-size:clamp(1.6rem,8vw,2.2rem);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#big .tj{font-size:clamp(.95rem,4.2vw,1.15rem);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#say{background:#fff;color:var(--indigo);border-radius:18px;padding:12px 16px;font-size:clamp(.95rem,4vw,1.1rem);font-weight:600;text-align:center;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);width:100%}
+#go{color:var(--emas);font-weight:800;font-size:clamp(1rem,4.4vw,1.2rem);text-shadow:0 2px 6px rgba(0,0,0,.4);text-align:center}
+#cek{position:fixed;inset:0;background:#fff;color:#222;padding:16px;overflow:auto;font:14px/1.5 monospace;z-index:20}
+@media(prefers-reduced-motion:reduce){.it.buka .ball,#big .ball,#big{animation:none}.ball{transition:none}}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<div id="wrap">
+ <div id="head"><img id="ang" alt=""><h1 id="jd"></h1></div>
+ <div id="grid"></div>
+</div>
+<div id="shade"><div id="big"></div></div>
+<button id="back" aria-label="Kembali">&#9664;</button>
+<script>
+/* ===== PENGATURAN (bagian yang diedit untuk kategori lain) ===== */
+const CFG={
+ ASSETS:"assets/", AUDIO:"audio/",
+ HOME:"learning.html",            /* tombol kembali */
+ PREFIX:"bentuk",                 /* file materi: bentuk-01.html, dst */
+ JUDUL:"Bentuk dan Pola",
+ NAMA_TANTANGAN:"Tantangan",
+ BG:"bel-bentuk-bg",              /* assets/bel-bentuk-bg.webp */
+ ANGKASA:"angkasa-menunjuk",      /* assets/angkasa-menunjuk.webp */
+ BUKA:"bel-bentuk-buka",         /* audio sapaan pembuka menu */
+ KLIK:"bel-klik",                 /* audio: "Ayo klik gambarnya untuk jalankan tantangan" */
+ SOON:"h-soon",                   /* audio: "Sedang disiapkan, tunggu ya!" */
+ T_KLIK:"Ayo klik gambarnya untuk jalankan tantangan!",
+ T_SOON:"Sedang disiapkan, tunggu ya!",
+ /* Ikon: assets/bel-bentuk-01.webp  |  Audio ajakan: audio/bel-bentuk-01.mp3 */
+ /* Tiap baris: [judul kecil, kalimat ajakan, emoji pengganti] */
+ ITEMS:[
+  ["Kenali Bentuk Dasar","Yuk, kita kenalan dengan bentuk-bentuk seru!","🔷"],
+  ["Temukan Ciri-Ciri Bentuk","Ayo cari tahu, bentuk ini punya berapa sisi!","🔺"],
+  ["Kelompokkan Bentuk","Yuk, kelompokkan bentuk yang punya ciri sama!","🧺"],
+  ["Kenali Pola Visual","Ada pola yang berulang! Yuk, kita temukan!","🎨"],
+  ["Lengkapi Pola","Ada bagian pola yang hilang! Yuk, kita lengkapi!","🧩"],
+  ["Susun Pola Sendiri","Ayo buat polamu sendiri!","📿"],
+  ["Jelajahi Pola Seru","Siap? Polanya makin seru! Kamu pasti bisa!","🌈"],
+  ["Gabungkan dan Susun Bentuk","Yuk, susun bentuk-bentuk jadi sebuah gambar!","🏠"],
+  ["Kenali Posisi dan Letak","Ayo kenali atas, bawah, kiri, dan kanan!","🧭"],
+  ["Cari Bentuk di Sekitarmu","Yuk, cari bentuk-bentuk di sekitar kita!","🔎"]
+ ],
+ WARNA:[["#F9B4D1","#B66AC9"],["#B9F2E3","#3FB7A0"],["#FFE08A","#F0A030"],["#A9B5FF","#4A52B8"],["#D9B8F5","#7951A8"],["#FFC2D9","#E8629A"]]
+};
+/* ===== ALAT BANTU ===== */
+const EX=["webp","png","jpg"],$=s=>document.querySelector(s);
+const nn=i=>String(i+1).padStart(2,"0");
+const file=i=>CFG.PREFIX+"-"+nn(i)+".html";
+const nama=i=>"bel-"+CFG.PREFIX+"-"+nn(i);
+function pic(img,name){let i=0;img.onerror=()=>{if(++i<EX.length)img.src=CFG.ASSETS+name+"."+EX[i];else{img.onerror=null;img.style.display="none"}};img.src=CFG.ASSETS+name+"."+EX[0]}
+const muted=()=>{try{return localStorage.getItem("gpa-mute")==="1"}catch(e){return false}};
+let au=null,pend=null;
+function stopA(){pend=null;if(au){au.onended=au.onerror=null;au.pause();au=null}}
+/* say(nama, lanjut): putar audio; setelah selesai (atau kalau file belum ada) putar "lanjut" */
+function say(n,next){stopA();if(muted())return;const a=new Audio(CFG.AUDIO+n+".mp3");au=a;
+ const nx=()=>{if(au===a&&next)say(next)};
+ a.onended=nx;a.onerror=()=>{if(au===a&&next)setTimeout(nx,600)};
+ a.play().catch(()=>{if(au===a)pend=a})}
+addEventListener("pointerdown",()=>{if(pend){pend.play().catch(()=>{});pend=null}});
+const hit=async u=>{try{return (await fetch(u,{method:"HEAD",cache:"no-store"})).ok}catch(e){return false}};
+
+/* ===== TAMPILAN ===== */
+document.title="Belajar "+CFG.JUDUL;
+$("#jd").textContent=CFG.JUDUL;
+pic($("#bg"),CFG.BG);pic($("#ang"),CFG.ANGKASA);
+$("#grid").innerHTML=CFG.ITEMS.map((m,i)=>{const w=CFG.WARNA[i%CFG.WARNA.length];
+ return `<button class="it kunci" data-i="${i}" aria-label="${CFG.NAMA_TANTANGAN} ${i+1}: ${m[0]}"><div class="ball" style="--c1:${w[0]};--c2:${w[1]}">${m[2]}<img alt=""><span class="lk">🔒</span></div><span class="tn">${CFG.NAMA_TANTANGAN} ${i+1}</span><span class="tj">${m[0]}</span></button>`}).join("");
+document.querySelectorAll(".it").forEach((b,i)=>pic(b.querySelector("img"),nama(i)));
+/* Buka kunci otomatis: terbuka kalau filenya ada di GitHub */
+const ada=[];
+CFG.ITEMS.forEach(async(m,i)=>{const ok=await hit(file(i));ada[i]=ok;const b=document.querySelector(`.it[data-i="${i}"]`);b.classList.toggle("kunci",!ok);b.classList.toggle("buka",ok)});
+/* ===== AKSI ===== */
+let open=-1;
+function show(i){
+ const m=CFG.ITEMS[i],w=CFG.WARNA[i%CFG.WARNA.length];open=i;
+ $("#big").innerHTML=`<div class="ball" style="--c1:${w[0]};--c2:${w[1]}">${m[2]}<img alt=""><span class="lk">${ada[i]?"":"🔒"}</span></div><span class="tn">${CFG.NAMA_TANTANGAN} ${i+1}</span><span class="tj">${m[0]}</span><div id="say">${m[1]}</div><div id="go">${CFG.T_KLIK}</div>`;
+ pic($("#big img"),nama(i));
+ $("#shade").classList.add("on");$("#wrap").classList.add("dim");
+ say(nama(i),CFG.KLIK);
+}
+function close(){open=-1;stopA();$("#shade").classList.remove("on");$("#wrap").classList.remove("dim")}
+async function enter(){
+ const i=open;let ok=ada[i];if(ok===undefined)ok=await hit(file(i));
+ if(!ok){$("#say").textContent=CFG.T_SOON;$("#go").textContent="";say(CFG.SOON);return}
+ stopA();location.href=file(i);
+}
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)show(+b.dataset.i)});
+$("#shade").addEventListener("click",e=>{if(e.target.closest("#big .ball"))enter();else close()});
+$("#back").addEventListener("click",()=>{if(open>=0)close();else{stopA();location.href=CFG.HOME}});
+setTimeout(()=>{if(open<0)say(CFG.BUKA)},400);
+/* ===== MODE CEK: belajar-bentuk.html?cek=1 ===== */
+if(/cek=1/.test(location.search)){
+ (async()=>{const miss=[],blm=[];
+  const cekGambar=async n=>{for(const x of EX)if(await hit(CFG.ASSETS+n+"."+x))return;miss.push("assets/"+n+" (.webp/.png/.jpg)")};
+  await cekGambar(CFG.BG);await cekGambar(CFG.ANGKASA);
+  for(let i=0;i<CFG.ITEMS.length;i++)await cekGambar(nama(i));
+  for(const n of [CFG.BUKA,CFG.KLIK,CFG.SOON,...CFG.ITEMS.map((_,i)=>nama(i))])if(!await hit(CFG.AUDIO+n+".mp3"))miss.push("audio/"+n+".mp3");
+  for(let i=0;i<CFG.ITEMS.length;i++)if(!await hit(file(i)))blm.push(file(i)+" ("+CFG.ITEMS[i][0]+")");
+  const d=document.createElement("div");d.id="cek";
+  d.innerHTML="<b>Cek file "+CFG.JUDUL+"</b><br><br>"+(miss.length?"Gambar/audio belum ada:<br>"+miss.join("<br>"):"Semua gambar dan audio lengkap ✅")+"<br><br>"+(blm.length?"File materi belum diupload (masih terkunci):<br>"+blm.join("<br>"):"Semua file materi sudah ada ✅");
+  document.body.appendChild(d)})();
+}
+</script>
+</body>
+</html>
