@@ -46,7 +46,7 @@ html,body{height:100%;overflow:hidden;background:#2a1f55;font-family:"Trebuchet 
 const CFG={
  ASSETS:"assets/", AUDIO:"audio/", HOME:"index.html?menu=1", BG:"story-bg",
  /* Buka cerita: isi alamat halaman pembaca, {n} diganti 01..20. Contoh: "baca.html?c={n}" */
- reader:"",
+ reader:"cerita-{n}.html",
  DELAY:1000,
  titles:[
   "Kereta yang Tidak Mau Berangkat","Pulau yang Belum Pernah Didatangi","Ajakan ke Rumah Permen","Mesin Ajaib yang Salah Bekerja",
@@ -94,6 +94,15 @@ function go(i){
  timer=setTimeout(()=>say("s-t"+pad(cur+1)),CFG.DELAY);
 }
 function openBook(){
+ if(busy)return;stopA();
+ const url=CFG.reader.replace("{n}",pad(cur+1));
+ busy=true;
+ let ok=false;
+ try{ok=(await fetch(url,{method:"HEAD",cache:"no-store"})).ok}catch(e){}
+ if(!ok){busy=false;toast("Masih disiapkan ya!");say("h-soon");return}
+ books[cur].classList.add("open");car.classList.add("go");
+ setTimeout(()=>{location.href=url},450);
+}
  if(busy)return;stopA();
  const url=CFG.reader;
  if(!url){toast("Masih disiapkan ya!");say("h-soon");return}
