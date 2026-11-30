@@ -87,7 +87,7 @@ function show(i){
  say(p.au);
 }
 function close(){open=-1;stopA();$("#shade").classList.remove("on");$("#field").classList.remove("dim")}
-function enter(){
+async function enter(){
  const p=CFG.planets[open],url=CFG.reader[p.id];
  let ok=false;
  if(url){try{ok=(await fetch(url,{method:"HEAD",cache:"no-store"})).ok}catch(e){}}
