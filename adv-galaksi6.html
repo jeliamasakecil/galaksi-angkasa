@@ -182,13 +182,19 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .bigp{position:relative;width:min(56vw,28vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 0 4px #fff9,0 0 36px #fff6;font-size:56px}
 .pbox h2{text-align:center;text-shadow:0 2px 6px #000a;font-size:clamp(18px,5vw,24px)}.pbox .lr{width:94%}.pbox .mn{width:clamp(80px,25vw,104px)}
 
+/* ===== PERBAIKAN ===== */
 #cek{position:fixed;inset:0;background:#fff;color:#222;padding:16px;overflow:auto;font:14px/1.5 monospace;z-index:99}
 .pb,.bigp{background:none!important;box-shadow:none!important;animation:none!important}
 .pb b,.bigp b{display:none}
+.pb.noimg,.bigp.noimg{background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2))!important;box-shadow:0 0 0 3px #fff9!important}
+.pb.noimg b,.bigp.noimg b{display:block}
 .pim{border-radius:0!important;object-fit:contain!important;filter:drop-shadow(0 4px 10px #0008)}
 .pl6.dn .pim{filter:drop-shadow(0 0 12px #8FE3CE)}
 .pl6.cu .pim{animation:glw 1.2s infinite}
 @keyframes glw{50%{filter:drop-shadow(0 0 22px #FFD36B)}}
+#sky .board{padding:5px 12px;font-size:14px}#sky .board i{font-size:18px;margin:0 2px}
+.ct,.cb{border:0;border-radius:20px;background:#eceaff;color:#303477;font-weight:800;font-size:16px;padding:10px 16px;font-family:inherit}.cb{background:#fff;margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -326,7 +332,7 @@ var CFG={A:"audio/",G:"assets/",BACK:"adventure.html"};
 var EX=["webp","png","jpg"];
 var LC=[["#7951A8","#4a3d93"],["#2d8f9c","#1f4f8f"],["#c2438a","#7951A8"],["#4a3d93","#14163f"],["#7a2f9a","#2a1250"]];
 /* posisi 5 planet di layar level (persen kiri, atas). Latar: assets/latar-rasi, cadangan assets/peta */
-var POS=[[28,86],[70,71],[30,56],[70,41],[46,27]];
+var POS=[[28,88],[70,74],[30,60],[70,47],[46,34]];
 var IC={drag:"🧩",pat:"🔷",fall:"🚀",steps:"👣",find:"🔍",hold:"🤫",trace:"⚡",items:"🎒",exam:"🛡️"};
 var GR=["grom-usil","grom-sombong","grom-usil","grom-sombong","grom-sedih"];
 var GOK=["Hmph! Rapi juga, ya!","Eh, kamu cepat juga!","Kok anak buahku ketahuan?","Hah? Kok penjagaku tidak lihat?","Aduh, kekuatanku melemah..."];
@@ -344,7 +350,7 @@ var END=SL("latar-penutup",[["n-end-1","angkasa-biasa","Grom sudah kalah. Kelima
 SV.sl=SV.sl||0;SV.cs=SV.cs||0;
 function pd(n){return(n<10?"0":"")+n}
 function crys(){var d=SV.done;return(d>=3)+(d>=6)+(d>=9)+(d>=12)+(d>=14)}
-function pic(i,n){var N=[].concat(n),a=0,k=0;function set(){i.src=CFG.G+N[a]+"."+EX[k]}i.style.display="";i.onerror=function(){if(++k<3)set();else if(++a<N.length){k=0;set()}else{i.onerror=null;i.style.display="none"}};set()}
+function pic(i,n){var N=[].concat(n),a=0,k=0;function set(){i.src=CFG.G+N[a]+"."+EX[k]}i.style.display="";i.onerror=function(){if(++k<3)set();else if(++a<N.length){k=0;set()}else{i.onerror=null;i.style.display="none";if(i.parentNode)i.parentNode.classList.add("noimg")}};set()}
 function im(n,c){var i=el("img",c);i.alt="";pic(i,n);return i}
 /* ===== SUARA (rekaman mp3) ===== */
 var vo=null,pend=null,vt=0;
@@ -372,8 +378,9 @@ function story(L,cb){var i=0,S=$("#story"),end=0,bg=el("img","sbg"),ch=el("img",
 function closeP(){$("#pnl").classList.remove("on")}
 function openP(l){var P=$("#pnl"),h='<div class="pbox"><div class="bigp" style="--c1:'+LC[l][0]+';--c2:'+LC[l][1]+'"><b>'+(l+1)+'</b></div><h2>Level '+(l+1)+'<br>'+LV[l]+'</h2><div class="lr">';
   for(var m=0;m<3;m++){var i=l*3+m,k=i<SV.done?"ok":i==SV.done?"cu":"lk";h+='<button class="mn '+k+'" data-i="'+i+'" aria-label="Misi '+(m+1)+'"><b>'+(k=="ok"?"✅":k=="cu"?"🔓":"🔒")+'</b><span>'+IC[MS[i].e]+'</span><small>'+(m+1)+'</small></button>'}
-  P.innerHTML=h+'</div></div>';P.classList.add("on");$(".bigp",P).append(im("planet-l"+(l+1),"pim"));
+  P.innerHTML=h+'</div><button class="cb" id="cbk">📖 Dengar cerita level ini</button></div>';P.classList.add("on");$(".bigp",P).append(im("planet-l"+(l+1),"pim"));
   P.querySelectorAll(".mn").forEach(function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.i;if(i>SV.done){blip([220]);voice("a-planet-kunci");toast("Selesaikan misi sebelumnya dulu, ya!")}else{closeP();startM(i)}}});
+  $("#cbk").onclick=function(e){e.stopPropagation();closeP();story(LS[l],function(){levels();openP(l)})};
   P.onclick=function(e){if(e.target==P||e.target.className=="pbox")closeP()}}
 function levels(first){stopAll();stopV();closeP();var S=$("#sky"),cr=crys(),cl=Math.min(4,SV.done/3|0),h='<div class="board">Kumpulkan 5 kristal <b>'+cr+'/5</b><div>';
   S.innerHTML="";S.append(im(["latar-rasi","peta"],"sbg"));
@@ -389,10 +396,11 @@ function levels(first){stopAll();stopV();closeP();var S=$("#sky"),cr=crys(),cl=M
   $("#pts").textContent="⭐ "+SV.pts;scr("levels");if(first===1)voice("n-peta")}
 function startM(i){cur=i;var l=i/3|0;if(i%3==0&&SV.sl<l+1)story(LS[l],function(){SV.sl=l+1;save();card(i)});else card(i)}
 function card(i){var M=MS[i],n=pd(i+1),rep=i<SV.done;
-  modal('<small>Misi '+(i%3+1)+' dari 3</small><div class="cim"></div><h3>'+M.t+'</h3>'+(rep?"":"<p>"+M.s+"</p>")+'<p class="in">'+M.n+'</p><div class="demo d-'+M.e+'"><span>👆</span></div><button class="sy" id="sy" aria-label="Ulang">🔊</button><br>',"Mulai!",play);
+  modal('<small>Misi '+(i%3+1)+' dari 3</small><div class="cim"></div><h3>'+M.t+'</h3>'+(rep?'<button class="ct" id="ct">📖 Cerita</button><p id="cs" style="display:none">'+M.s+"</p>":"<p>"+M.s+"</p>")+'<p class="in">'+M.n+'</p><div class="demo d-'+M.e+'"><span>👆</span></div><button class="sy" id="sy" aria-label="Ulang">🔊</button><br>',"Mulai!",play);
   $(".cim").append(im("angkasa-menunjuk","cimg"));
   function sy(){var a=function(){voice("m"+n)};if(rep)a();else voice("n-m"+n,a,a)}
-  $("#sy").onclick=sy;sy()}
+  $("#sy").onclick=sy;sy();
+  if(rep)$("#ct").onclick=function(){$("#cs").style.display="block";var a=function(){voice("m"+n)};voice("n-m"+n,a,a)}}
 function play(){fails=0;run()}
 function acts(){var a=$("#acts");if(a.firstChild)return;var r=el("button","opt","🔄 Coba lagi"),s=el("button","opt s","Lanjut ⏭");a.append(r,s);r.onclick=run;s.onclick=function(){if(fin)return;fin=1;stopAll();done(1)}}
 function run(){var M=MS[cur],n=pd(cur+1),l=(cur/3|0)+1;stopAll();stopV();fin=0;$("#mt").textContent=M.t;var b=$("#box");b.innerHTML="";b.className="";if(!fails)$("#acts").innerHTML="";scr("play");
@@ -408,10 +416,11 @@ function after(first){
   if(first&&k>SV.cs){SV.cs=k;save();return story(SL("peta",[["kr-"+k,"kristal",KR[k-1]]]),function(){levels()})}
   if(cur<14&&cur+1<=SV.done)startM(cur+1);else levels()}
 function gift(){var S=$("#gift");scr("gift");S.innerHTML='<div class="rays"></div><div class="bde">🏅</div>';S.append(im("badge-penjaga-galaksi","bdi"));
-  S.insertAdjacentHTML("beforeend",'<div class="gt"><h2>Penjaga Galaksi!</h2><button class="opt" id="pm">🔊 Pesan dari Angkasa</button><input id="nm" maxlength="20" placeholder="Ketik namamu di sini"><button class="opt" id="pr">🖨️ Cetak sertifikat</button><button class="opt s" id="gb">⬅️ Kembali</button></div>');
+  S.insertAdjacentHTML("beforeend",'<div class="gt"><h2>Penjaga Galaksi!</h2><button class="opt" id="pm">🔊 Pesan dari Angkasa</button><input id="nm" maxlength="20" placeholder="Ketik namamu di sini"><button class="opt" id="pr">🖨️ Cetak sertifikat</button><button class="opt s" id="rs">📖 Putar ulang seluruh cerita</button><button class="opt s" id="gb">⬅️ Kembali</button></div>');
   conf(S);voice("n-badge");
   $("#pm").onclick=function(){voice("pesan-angkasa")};
   $("#gb").onclick=function(){stopV();levels()};
+  $("#rs").onclick=function(){stopV();story(INTRO.concat(LS[0],LS[1],LS[2],LS[3],LS[4],END),gift)};
   $("#pr").onclick=function(){$("#cn").textContent=$("#nm").value.trim()||"Kapten Galaksi";var c=$("#cbd");c.innerHTML="";c.append(im("badge-penjaga-galaksi","cbi"));window.print()}}
 $("#bk1").onclick=function(){if($("#pnl").classList.contains("on"))return closeP();stopV();location.href=CFG.BACK};
 $("#bk2").onclick=function(){blip([523]);stopAll();stopV();levels()};
