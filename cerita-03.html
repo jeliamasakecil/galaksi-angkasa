@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajakan ke Rumah Permen</title>
+<style>
+:root{--indigo:#303477;--ungu:#7951A8;--pink:#F18AB8;--mint:#8FE3CE;--emas:#F5C84B}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:linear-gradient(160deg,var(--indigo),var(--ungu));font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(66px,calc(env(safe-area-inset-top) + 58px)) 12px max(14px,env(safe-area-inset-bottom));overflow:auto}
+#back{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:48px;height:48px;border-radius:50%;border:0;font-size:1.4rem;background:#fff;color:var(--indigo);box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;z-index:30}
+.stage{position:relative;flex:none;width:min(100%,560px);aspect-ratio:var(--r,4/3);border-radius:18px;overflow:hidden;background:linear-gradient(150deg,var(--pink),var(--ungu));box-shadow:0 0 0 3px rgba(255,255,255,.5),0 10px 24px rgba(0,0,0,.4)}
+.stage .em{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(3.5rem,18vw,6rem)}
+.stage .pg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage.act{animation:gl 1.2s ease-in-out infinite;cursor:pointer}
+@keyframes gl{50%{box-shadow:0 0 0 5px var(--emas),0 0 30px rgba(245,200,75,.9)}}
+.hs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.hs.show{border:4px solid var(--emas);animation:pl 1s ease-in-out infinite}
+.tx{flex:none;width:min(100%,560px);background:rgba(255,255,255,.95);color:var(--indigo);border-radius:16px;padding:12px 14px;font-size:clamp(1rem,4.2vw,1.25rem);line-height:1.55;font-weight:600}
+.tx span{padding:1px 3px;border-radius:6px;transition:background .2s}
+.tx span.on{background:var(--emas)}
+.ttl{font-size:clamp(1.3rem,6vw,1.8rem);font-weight:800;text-align:center}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:56px;padding:0 26px;border:0;border-radius:28px;font-family:inherit;font-weight:800;font-size:clamp(1.05rem,4.6vw,1.35rem);background:linear-gradient(var(--mint),#6fd0b8);color:var(--indigo);box-shadow:0 4px 0 #3a9e88,0 8px 14px rgba(0,0,0,.35);cursor:pointer}
+.btn.alt{background:#fff;box-shadow:0 4px 0 #b9b2d6,0 8px 14px rgba(0,0,0,.3)}
+.pulse{animation:pl 1.1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(245,200,75,.6)}}
+.pop{position:fixed;inset:0;z-index:20;background:rgba(26,20,64,.8);display:flex;align-items:center;justify-content:center;padding:14px}
+.card{width:min(100%,460px);max-height:100%;overflow:auto;background:#fff;color:var(--indigo);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;animation:up .35s ease-out}
+@keyframes up{from{transform:scale(.85);opacity:0}}
+.q{font-weight:800;font-size:clamp(1.1rem,4.8vw,1.4rem);line-height:1.35}
+.o{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border:3px solid var(--ungu);border-radius:18px;background:#fff;font-family:inherit;font-weight:700;font-size:clamp(1rem,4.3vw,1.2rem);color:var(--indigo);text-align:left;cursor:pointer}
+.o b{font-size:1.9rem}
+.o.on{background:var(--emas)}.o.ok{background:var(--mint);border-color:#3a9e88}.o.no{opacity:.3}.o.hint{animation:pl 1s ease-in-out infinite;background:var(--emas)}
+.fbk{display:flex;gap:10px;align-items:center;background:#F3EEFA;border-radius:14px;padding:10px;font-weight:600;line-height:1.4}
+.fbk[hidden]{display:none}
+.fbk img{width:64px;height:64px;object-fit:contain;flex:none}
+.star{font-size:clamp(5rem,28vw,8rem);text-align:center;animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+#cek{position:fixed;inset:0;background:#fff;color:#222;padding:16px;overflow:auto;font:14px/1.5 monospace;z-index:99}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<button id="back" aria-label="Kembali">&#9664;</button>
+<main id="app"></main>
+<script>
+/* ===== PENGATURAN (edit di sini) ===== */
+const CFG={
+ ASSETS:"assets/", AUDIO:"audio/", BACK:"storybook.html", NO:3,
+ BG:"story-bg", COVER:"story-03",
+ RATIO:"4/3",                 /* bentuk gambar halaman, samakan dengan gambar Anda */
+ SIGNAL:{x:50,y:50,r:12},     /* tidak dipakai di cerita ini (tidak ada interaksi cari di gambar) */
+ WAIT:55                      /* kalau audio belum ada: lama tunggu per huruf (ms) */
+};
+const C="c"+String(CFG.NO).padStart(2,"0");
+const TITLE="Ajakan ke Rumah Permen";
+const INTRO="Cerita tiga: Ajakan ke Rumah Permen.";
+const INS="Ketuk jawaban yang menurutmu paling tepat.";
+const BANTU="Lihat yang menyala itu. Ketuk yang itu ya.";
+const END=["Walaupun seseorang menawarkan sesuatu yang menarik, kita tidak boleh langsung ikut pergi bersamanya. Kita harus meminta izin orang tua dan berani bercerita jika ada ajakan atau permintaan yang membuat kita bingung atau tidak nyaman.","Hebat! Kamu sudah selesai membaca cerita ini. Kamu dapat bintang!"];
+/* Isi halaman: img = nama gambar, em = emoji pengganti, s = kalimat (urutan = nomor audio) */
+const P=[
+ {img:"c03-p1",em:"🏠",s:["Sore itu, Bimo sedang bermain di taman dekat rumahnya.","Tiba-tiba, ia melihat sebuah rumah kecil berwarna merah muda di ujung jalan.","Atapnya berbentuk seperti permen, jendelanya dihiasi lolipop, dan pagar depannya penuh warna-warni.","“Wah! Rumah siapa itu?” gumam Bimo.","Saat Bimo sedang memperhatikan rumah itu, seseorang memanggilnya.","“Halo, Nak! Mau lihat rumah permenku?”"]},
+ {img:"c03-p2",em:"🍬",s:["Seorang perempuan berdiri di dekat pagar rumah itu.","“Di dalam ada banyak permen, cokelat, dan kue. Kamu boleh memilih semuanya!” katanya ramah.","Mata Bimo berbinar.","Ia memang sangat suka permen.","“Benarkah? Aku boleh masuk?” tanya Bimo.","“Tentu saja! Ayo, ikut Tante.”","Bimo mulai melangkah.","Namun, tiba-tiba ia teringat pesan Ibu."]},
+ {img:"c03-p3",em:"🤔",s:["Bimo berhenti melangkah.","“Terima kasih, Tante. Tapi aku harus izin Ibu dulu,” katanya.","Perempuan itu tersenyum.","“Tidak perlu. Sebentar saja, kok. Ibumu tidak akan tahu.”","Bimo merasa bingung.","Ia ingin sekali melihat rumah permen itu, tetapi ia tidak mengenal perempuan tersebut.","Bimo pun mundur perlahan dan berjalan kembali ke taman."]},
+ {img:"c03-p4",em:"👩‍👦",s:["Bimo segera menemui Ibu yang sedang duduk di bangku taman.","“Ibu, tadi ada orang yang mengajakku masuk ke rumahnya. Katanya ada banyak permen,” cerita Bimo.","Ibu mendengarkan dengan tenang.","“Bagus kamu tidak langsung ikut, Bimo. Kalau ada orang yang mengajakmu pergi, kamu harus meminta izin kepada Ibu atau Ayah terlebih dahulu.”","“Kalau orang itu bilang aku tidak boleh memberi tahu Ibu bagaimana?” tanya Bimo.","“Justru kamu harus segera bercerita kepada Ibu atau orang dewasa yang kamu percaya,” jawab Ibu."]},
+ {img:"c03-p5",em:"🍓",s:["Bimo dan Ibu berjalan pulang bersama.","Di rumah, Ibu mengeluarkan sekotak permen dari lemari.","“Wah! Ibu punya permen juga?” seru Bimo.","“Tentu. Sekarang, pilih satu untuk camilanmu,” kata Ibu.","Bimo mengambil permen rasa stroberi.","Ia tersenyum.","Ternyata, menikmati permen bersama Ibu di rumah terasa menyenangkan.","Dan yang paling penting, Bimo tahu bahwa ia boleh selalu bercerita kepada Ibu jika mengalami sesuatu yang membuatnya bingung atau tidak nyaman."]}
+];
+/* Interaksi: after = muncul setelah halaman ke-; type "pick" = ok = nomor jawaban benar (0=A,1=B,2=C); f = penjelasan tiap jawaban */
+const IX=[
+ {type:"pick",after:2,n:"-i1",q:"Menurutmu, apa yang sebaiknya Bimo lakukan?",ok:1,
+  o:[["🍭","Langsung masuk karena ada banyak permen."],["🙅","Menolak ikut dan kembali mencari Ibu."],["🚪","Masuk sebentar, lalu pulang."]],
+  f:["Waah, kalau langsung masuk, Ibu tidak tahu Bimo ada di mana, dan Bimo belum kenal Tante itu. Ayo coba jawaban lain.","Betul! Bimo menolak dan kembali mencari Ibu. Itu cara yang aman, karena Bimo tidak kenal Tante itu.","Waah, masuk sebentar pun tidak boleh tanpa izin Ibu. Ayo coba jawaban lain."]},
+ {type:"pick",after:3,n:"-i2",q:"Mengapa Bimo sebaiknya tidak mengikuti ajakan itu?",ok:0,
+  o:[["👩","Karena ia tidak mengenal perempuan tersebut dan belum mendapat izin Ibu."],["🌈","Karena rumahnya terlalu berwarna-warni."],["🍬","Karena Bimo tidak suka permen."]],
+  f:["Betul! Bimo tidak mengenal perempuan itu, dan belum izin Ibu. Jadi Bimo tidak boleh ikut.","Waah, rumah yang berwarna-warni itu tidak berbahaya. Yang penting, Bimo tidak kenal Tante itu dan belum izin Ibu. Ayo coba jawaban lain.","Waah, tadi mata Bimo berbinar karena Bimo suka permen. Alasannya bukan itu. Ayo coba jawaban lain."]},
+ {type:"pick",after:4,n:"-i3",q:"Jika seseorang mengajakmu pergi dan memintamu merahasiakannya dari orang tua, apa yang harus kamu lakukan?",ok:2,
+  o:[["🤐","Menuruti permintaannya."],["😶","Diam saja dan tidak bercerita."],["🗣️","Menolak dan segera bercerita kepada orang dewasa yang dipercaya."]],
+  f:["Waah, kalau menuruti, orang tuamu tidak tahu kamu ada di mana. Ayo coba jawaban lain.","Waah, kalau diam saja, tidak ada orang dewasa yang bisa membantu. Kita harus bercerita. Ayo coba jawaban lain.","Betul! Kita menolak dan segera bercerita kepada orang dewasa yang dipercaya, seperti Ibu atau Ayah."]}
+];
+/* ===== ALAT BANTU ===== */
+const $=s=>document.querySelector(s),app=$("#app"),EX=["webp","png","jpg"],pad=n=>String(n).padStart(2,"0");
+const muted=()=>{try{return localStorage.getItem("gpa-mute")==="1"}catch(e){return false}};
+function pic(i,name,fail){let k=0;i.onerror=()=>{if(++k<EX.length)i.src=CFG.ASSETS+name+"."+EX[k];else{i.onerror=null;i.style.display="none";fail&&fail()}};i.src=CFG.ASSETS+name+"."+EX[0]}
+let T=0,au=null,tm=null;
+function stop(){T++;clearTimeout(tm);if(au){au.pause();au=null}}
+function play(name,txt,cb){
+ const my=T;let fin=false;
+ const end=()=>{if(fin||my!==T)return;fin=true;clearTimeout(tm);cb&&cb()};
+ const wait=()=>{clearTimeout(tm);tm=setTimeout(end,Math.max(1200,(txt||"").length*CFG.WAIT))};
+ if(muted()){wait();return}
+ const a=new Audio(CFG.AUDIO+name+".mp3");au=a;a.onended=end;a.onerror=wait;a.play().catch(wait);
+}
+function seq(a,each,done){let i=0;(function nx(){if(i>=a.length)return done&&done();const x=a[i++];each&&each(x,i-1);play(x.n,x.t,nx)})()}
+function mk(label,fn,pulse,alt){const b=document.createElement("button");b.className="btn"+(pulse?" pulse":"")+(alt?" alt":"");b.textContent=label;b.onclick=fn;return b}
+function stage(name,em){const s=document.createElement("div");s.className="stage";s.style.setProperty("--r",CFG.RATIO);s.innerHTML='<div class="em">'+em+'</div><img class="pg" alt="">';pic(s.querySelector("img"),name);return s}
+function box(h){const d=document.createElement("div");d.className="tx";d.innerHTML=h;return d}
+function save(){try{let a=JSON.parse(localStorage.getItem("gpa-story"));if(!Array.isArray(a))a=[];if(!a.includes(CFG.NO)){a.push(CFG.NO);localStorage.setItem("gpa-story",JSON.stringify(a))}}catch(e){}}
+$("#back").onclick=()=>{stop();location.href=CFG.BACK};
+addEventListener("pagehide",stop);
+pic($("#bg"),CFG.BG);
+/* ===== ALUR ===== */
+function intro(){
+ stop();app.innerHTML="";
+ const st=stage(CFG.COVER,"🍭"),t=box('<div class="ttl">'+TITLE+'</div>');
+ const row=document.createElement("div");row.className="row";
+ row.append(mk("Mulai ▶",()=>{stop();t.firstChild.style.background="var(--emas)";play(C+"-b0-01",INTRO,()=>page(1))},1));
+ app.append(st,t,row);
+}
+function page(p){
+ stop();app.innerHTML="";
+ const d=P[p-1],st=stage(d.img,d.em),tx=box(d.s.map(x=>"<span>"+x+"</span>").join(" "));
+ const row=document.createElement("div");row.className="row";app.append(st,tx,row);
+ const sp=[...tx.children],items=d.s.map((t,i)=>({n:C+"-b"+p+"-"+pad(i+1),t}));
+ const fin=()=>p<5?page(p+1):end();
+ const run=()=>{stop();row.innerHTML="";sp.forEach(s=>s.classList.remove("on"));
+  seq(items,(x,i)=>sp.forEach((s,j)=>s.classList.toggle("on",j===i)),()=>{
+   sp.forEach(s=>s.classList.remove("on"));
+   const I=IX.find(x=>x.after===p);
+   if(I&&I.type!=="find")pop(I,fin);
+   else if(I)find(I,st,tx,row,fin,run);
+   else{row.append(mk("🔁 Dengar lagi",run,0,1),mk("Lanjut ▶",fin,1))}
+  })};
+ run();
+}
+function pose(img,n){img.style.display="";pic(img,n)}
+function pop(I,fin){
+ const ov=document.createElement("div");ov.className="pop";
+ const cd=document.createElement("div");cd.className="card";
+ cd.innerHTML='<div class="q">'+I.q+'</div>'+I.o.map((o,k)=>'<button class="o"><b>'+o[0]+'</b>'+o[1]+'</button>').join("")+'<div class="fbk" hidden><img alt=""><span></span></div><div class="row"></div>';
+ ov.append(cd);document.body.append(ov);
+ const os=[...cd.querySelectorAll(".o")],fb=cd.querySelector(".fbk"),row=cd.querySelector(".row");
+ let fails=0,lock=false;
+ const clr=()=>os.forEach(o=>o.classList.remove("on"));
+ const close=()=>{stop();ov.remove();fin()};
+ const items=[{n:C+I.n,t:I.q},...I.o.map((o,k)=>({n:C+I.n+"-o"+"abc"[k],t:o[1],k}))];
+ seq(items,x=>{clr();if(x.k!==undefined)os[x.k].classList.add("on")},()=>{clr();play(C+"-ins-pilih",INS)});
+ os.forEach((o,k)=>o.onclick=()=>{
+  if(lock||o.classList.contains("no"))return;
+  stop();clr();lock=true;row.innerHTML="";os.forEach(z=>z.classList.remove("hint"));
+  fb.hidden=false;fb.querySelector("span").textContent=I.f[k];
+  const ok=I.type==="free"||k===I.ok;pose(fb.querySelector("img"),ok?"angkasa-gembira":"angkasa-sedih");
+  if(ok){
+   o.classList.add("ok");os.forEach(z=>{if(z!==o)z.classList.add("no")});
+   row.append(mk("Lanjut ▶",close,1));
+   play(C+I.n+"-f"+"abc"[k],I.f[k],close);
+  }else{
+   fails++;o.classList.add("no");
+   play(C+I.n+"-f"+"abc"[k],I.f[k]);
+   row.append(mk("Coba lagi",()=>{stop();lock=false;fb.hidden=true;row.innerHTML="";
+    if(fails>=2){os[I.ok].classList.add("hint");play(C+"-bantu",BANTU)}},1),mk("Lanjut ▶",close,0,1));
+  }
+ });
+}
+function find(I,st,tx,row,fin,run){
+ const S=CFG.SIGNAL,hs=document.createElement("div");hs.className="hs";
+ hs.style.cssText="left:"+S.x+"%;top:"+S.y+"%;width:"+S.r*2+"%;aspect-ratio:1";st.append(hs);
+ tx.innerHTML="<span class='on'>"+I.q+"</span>";tx.style.opacity=".7";st.classList.add("act");row.innerHTML="";
+ let fails=0,done=false;
+ const go=()=>{stop();fin()};
+ const skip=()=>{if(!row.children.length)row.append(mk("Lanjut ▶",go,0,1))};
+ play(C+I.n,I.q);
+ st.onclick=e=>{
+  if(done)return;
+  const b=st.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*100,py=(e.clientY-b.top)/b.height*100;
+  stop();
+  if(Math.hypot(px-S.x,(py-S.y)*b.height/b.width)<=S.r){
+   done=true;st.classList.remove("act");hs.classList.add("show");tx.style.opacity="1";tx.innerHTML="<span class='on'>"+I.fb+"</span>";
+   row.innerHTML="";row.append(mk("Lanjut ▶",go,1));
+   play(C+I.n+"-fb",I.fb,go);
+  }else{
+   fails++;tx.innerHTML="<span class='on'>"+I.fx+"</span>";skip();
+   play(C+I.n+"-fx",I.fx,()=>{tx.innerHTML="<span class='on'>"+I.q+"</span>";if(fails>=2){hs.classList.add("show");play(C+"-bantu",BANTU)}});
+  }
+ };
+}
+function end(){
+ stop();save();app.innerHTML="";
+ const s=document.createElement("div");s.className="star";s.textContent="⭐";
+ const tx=box(END.map(x=>"<span>"+x+"</span>").join(" ")),sp=[...tx.children],row=document.createElement("div");row.className="row";
+ const im=document.createElement("img");im.alt="";im.style.cssText="width:min(46vw,200px);height:auto;flex:none";pic(im,"angkasa-bangga");
+ app.append(s,im,tx,row);
+ seq(END.map((t,i)=>({n:C+"-end-"+pad(i+1),t})),(x,i)=>sp.forEach((e,j)=>e.classList.toggle("on",j===i)),()=>{
+  sp.forEach(e=>e.classList.remove("on"));
+  row.append(mk("🔁 Baca lagi",intro,0,1),mk("Ke rak buku ▶",()=>{location.href=CFG.BACK},1));
+ });
+}
+intro();
+/* ===== MODE CEK: cerita-03.html?cek=1 ===== */
+if(/cek=1/.test(location.search)){
+ const hit=async u=>{try{return(await fetch(u,{method:"HEAD"})).ok}catch(e){return false}};
+ (async()=>{
+  const im=[CFG.BG,CFG.COVER,...P.map(p=>p.img),"angkasa-gembira","angkasa-sedih","angkasa-bangga"];
+  const au=[C+"-b0-01",C+"-ins-pilih",C+"-bantu",C+"-end-01",C+"-end-02"];
+  P.forEach((p,i)=>p.s.forEach((_,j)=>au.push(C+"-b"+(i+1)+"-"+pad(j+1))));
+  IX.forEach(I=>{au.push(C+I.n);if(I.type!=="find")"abc".split("").forEach(l=>au.push(C+I.n+"-o"+l,C+I.n+"-f"+l));else au.push(C+I.n+"-fb",C+I.n+"-fx")});
+  const miss=[];
+  for(const n of im){let ok=false;for(const x of EX)if(await hit(CFG.ASSETS+n+"."+x)){ok=true;break}if(!ok)miss.push("assets/"+n+" (.webp/.png/.jpg)")}
+  for(const n of au)if(!await hit(CFG.AUDIO+n+".mp3"))miss.push("audio/"+n+".mp3");
+  const d=document.createElement("div");d.id="cek";
+  d.innerHTML="<b>Cek file cerita "+pad(CFG.NO)+"</b><br>"+(miss.length?"Belum ada ("+miss.length+"):<br>"+miss.join("<br>"):"Semua file lengkap ✅");
+  document.body.appendChild(d);
+ })();
+}
+</script>
+</body>
+</html>
