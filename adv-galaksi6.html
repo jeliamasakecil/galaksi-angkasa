@@ -601,7 +601,7 @@ function card(i){var M=MS[i],n=pd(i+1);
   function sy(){var ty=TY[M.e]||M.e,tail=function(){voice("p-mulai")},tt=function(){SV.tt=SV.tt||{};if(!SV.tt[ty]){SV.tt[ty]=1;save();voice("t-"+ty,tail,tail)}else tail()},ins=function(){voice("i"+n,tt,tt)};voice("n-m"+n,ins,ins)}
   $("#sy").onclick=sy;$("#dm").onclick=function(){voice("t-"+(TY[M.e]||M.e))};sy()}
 function play(){fails=0;run(cur>=SV.done)}
-function acts(){var a=$("#acts");if(a.firstChild)return;var r=el("button","opt cb-y","🔄 Coba lagi"),s=el("button","opt cb-p","Lanjut ⏭");a.append(r,s);r.onclick=function(){run(0)};s.onclick=function(){if(fin)return;fin=1;stopAll();done(1)}}
+function acts(){var a=$("#acts");if(a.firstChild)return;var r=el("button","opt cb-y","🔄 Coba lagi");a.append(r);r.onclick=function(){run(0)}}
 function run(intro){var M=MS[cur],n=pd(cur+1),l=(cur/3|0)+1;stopAll();stopV();fin=0;$("#mt").textContent=M.t;var b=$("#box");b.innerHTML="";b.className="";if(!fails)$("#acts").innerHTML="";scr("play");
   function go(){ENG[M.e](b,M.c,function(){if(fin)return;fin=1;stopAll();done(0)},function(){if(fin)return;fails++;blip([220,170]);
     var pc=(fails==1&&M.e!="exam"&&!M.noskip)?function(){voice("p-coba")}:null;voice(fails%2?"no-m"+n:"grom-l"+l+"-no",pc,pc);toast(fails==2?"💡 "+M.h:M.b);if(M.e!="exam"){if(!M.noskip)acts();if(fails>=2)b.classList.add("help")}})}
@@ -636,9 +636,9 @@ ENG.exam=function(b,c,win,bad){var R=0,F=0,sk=0,tm=[],raf=0,A,GI=["grom-sombong"
   var seen=[0,0,0];function head(t,cb){clr();b.innerHTML='<div class="sp">Ronde '+(R+1)+' dari 3<br><span class="ins">'+t+'</span></div><div class="gbx"></div><div class="arena"></div>';
     var g=$(".gbx",b);g.append(im(GI[R],"gim"));g.insertAdjacentHTML("beforeend",'<div class="gbar"><b style="width:'+(100-R*33)+'%"></b></div>');A=$(".arena",b);if(seen[R]){voice("ak-r"+(R+1));cb()}else{seen[R]=1;demoOv(A,"ex"+(R+1),"ak-r"+(R+1),cb)}}
   function ok(){blip([660,880,1047]);voice("ak-hit"+(R+1));R++;if(R>=3){window.XS=sk?1:F?2:3;clr();return T(win,1300)}T(rounds[R],1400)}
-  function fl(){F++;clr();blip([220,170]);var pc=function(){voice("p-coba")};voice(F>1?"ak-semangat":"ak-no"+(R+1),pc,pc);
-    var o=el("div","ov",'<p>Coba lagi!</p><button class="opt cb-y" id="ra">🔄 Coba lagi</button><button class="opt cb-p" id="rb">Lanjut ⏭</button>');A.append(o);
-    $("#ra",o).onclick=function(){rounds[R]()};$("#rb",o).onclick=function(){sk=1;ok()}}
+function fl(){F++;clr();blip([220,170]);var pc=function(){voice("p-coba")};voice(F>1?"ak-semangat":"ak-no"+(R+1),pc,pc);
+    var o=el("div","ov",'<p>Coba lagi!</p><button class="opt cb-y" id="ra">🔄 Coba lagi</button>');A.append(o);
+    $("#ra",o).onclick=function(){rounds[R]()}}
   function r1(){head("Ketuk perisai di jalur yang ditembak!",function(){
     var q=[0,0,0,0,0].map(function(){return Math.random()*3|0}),n=0,hit=0,w=0,ba=[],last=0,dur=F>=2?3.8:2.8,ln=el("div","lns"),sh=el("div","shs");A.append(ln,sh);
     for(var k=0;k<3;k++)(function(k){var s=el("button","sh","🛡️");sh.append(s);
