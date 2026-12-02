@@ -369,11 +369,11 @@ function tgIntro(w,cfg){var TG=w.querySelectorAll(".tg"),i=0,live=1;
   function off(){TG.forEach(function(x){x.classList.remove("glow")})}
   function stop(){if(!live)return;live=0;off();stopV()}
   function step(){if(!live)return;off();if(i>=TG.length){live=0;return}var x=TG[i],au=cfg.t[i].au;x.classList.add("glow");var nx=function(){i++;step()};voice(au,nx,nx,2200)}
-  w.addEventListener("pointerdown",stop,{once:true});step()}
+  step()}
 /* seret & lepas, beberapa ronde */
 ENG.dragR=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";b.append(el("div","sp","Ronde "+(k+1)+" dari "+c.r.length));
   var w=el("div");w.style.cssText="flex:1;display:flex;flex-direction:column;min-height:0";b.append(w);
-  ENG.drag(w,c.r[k],function(){if(++k>=c.r.length)return win();blip([660,880]);setTimeout(nx,600)},bad);if(k==0&&c.r[0].t[0].au)tgIntro(w,c.r[0])})()};
+  ENG.drag(w,c.r[k],function(){if(++k>=c.r.length)return win();blip([660,880]);setTimeout(nx,600)},bad);if(c.r[k].t[0].au)tgIntro(w,c.r[k])})()};
 /* pola bertahap: c = daftar {s:urutan,a:jawaban,o:pilihan} */
 function mkp(tp,sy,len){var s=[],i;for(i=0;i<=len;i++)s.push(sy[tp.charCodeAt(i%tp.length)-65]);var a=s.pop(),u=[];s.concat(a).forEach(function(x){if(u.indexOf(x)<0)u.push(x)});return{s:s,a:a,o:u}}
 ENG.pat=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";if(k>=c.length)return win();var p=c[k];
@@ -470,7 +470,7 @@ ENG.fallR=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";b.append(e
 function probe(n,cb){var E=["webp","png","jpg"],i=0;(function t(){if(i>=3)return cb(null);var m=new Image(),u=CFG.G+n+"."+E[i++];m.onload=function(){cb(u)};m.onerror=t;m.src=u})()}
 ENG.puzzle=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";if(k>=c.length)return win();var q=c[k],R=q.r,C=q.c,n=R*C;
   probe("puzzle-"+(k+1),function(img){if(!b.isConnected)return;b.innerHTML="";var miss=Math.random()*n|0;b.append(el("div","sp","Kristal "+(k+1)+" dari "+c.length));
-    function tile(i){var d=el("div","pt"),x=i%C,y=i/C|0;if(img){d.style.backgroundImage="url("+img+")";d.style.backgroundSize=C*100+"% "+R*100+"%";d.style.backgroundPosition=(C>1?x/(C-1)*100:0)+"% "+(R>1?y/(R-1)*100:0)+"%"}else{d.style.background="hsl("+(i*57%360)+",70%,56%)";d.textContent=["●","▲","■","★","◆","♥","☀","☾","✿"][i%9]}return d}
+    function tile(i){var d=el("div","pt"),x=i%C,y=i/C|0;if(img){d.style.backgroundImage="url("+img+")";d.style.backgroundSize=C*100+"% "+R*100+"%";d.style.backgroundPosition=(C>1?x/(C-1)*100:0)+"% "+(R>1?y/(R-1)*100:0)+"%"}else{d.style.background="hsl("+(Math.round(k*25+i*300/Math.max(1,n-1))%360)+",78%,55%)"}return d}
     var pz=el("div","pz"),o=el("div"),D=[],j;pz.style.gridTemplateColumns="repeat("+C+",1fr)";
     for(j=0;j<n;j++){pz.append(j==miss?el("div","pt q","❓"):tile(j));if(j!=miss)D.push(j)}
     D=shuf(D).slice(0,q.o-1).concat(miss);o.style.cssText="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px";
@@ -484,10 +484,13 @@ setM(13,"Ada satu potongan kristal yang hilang. Ketuk potongan yang pas!","puzzl
 function rs2(n,w){var a=[],p=-1;for(var i=0;i<n;i++){var x;do{x=Math.random()*3|0}while(x==p);p=x;a.push({l:x,g:0,w:i?w:1.2})}return a}
 ENG.fallD=function(b,c,win,bad){var k=0;(function nx(){b.innerHTML="";b.append(el("div","sp","Ronde "+(k+1)+" dari "+c.r.length));
   var w=el("div");w.style.cssText="flex:1;display:flex;flex-direction:column;min-height:0";b.append(w);var r=c.r[k];
-  ENG.fall(w,{ob:"🪨",dur:r.dur,goal:0,seq:function(){return rs2(r.n,r.w)}},function(){if(++k>=c.r.length)return win();blip([660,880]);setTimeout(nx,800)},bad)})()};
-setM(3,"Ketuk jalur yang kosong supaya Angkasa tidak menabrak batu!","fallD",{r:[{dur:3.4,n:6,w:1.5},{dur:2.7,n:8,w:1.2},{dur:2.1,n:10,w:.95}]});MS[3].noskip=1;
+  ENG.fall(w,{ob:c.ob||"🪨",dur:r.dur,goal:0,seq:function(){return rs2(r.n,r.w)}},function(){if(++k>=c.r.length)return win();blip([660,880]);setTimeout(nx,800)},bad)})()};
+setM(3,"Ketuk jalur yang kosong supaya Angkasa tidak menabrak batu!","fallD",{r:[{dur:2.6,n:6,w:1.2},{dur:2.1,n:8,w:1.0},{dur:1.7,n:10,w:.8}]});MS[3].noskip=1;
 /* ===== KRISTAL: 5 ronde, makin cepat dan makin banyak ===== */
 setM(4,"Ketuk kristal 💎 yang jatuh. Jangan ketuk tempat sampah 🗑️!","fallR",{r:[{dur:3.3,n:6,j:2,w:1.1},{dur:2.6,n:9,j:3,w:.85},{dur:2.0,n:12,j:4,w:.65}]});
+
+/* ===== SERANGAN GROM (misi 13): 3 ronde, 6 / 8 / 10 bola ===== */
+setM(12,"Ketuk jalur yang aman supaya bola merah tidak mengenai Angkasa!","fallD",{ob:"🔴",r:[{dur:3.0,n:6,w:1.4},{dur:2.5,n:8,w:1.1},{dur:2.1,n:10,w:.9}]});
 
 /* ===== PENGATURAN GALAKSI 6 ===== */
 var CFG={A:"audio/",G:"assets/",BACK:"adventure.html",TEKS:false}; /* TEKS:true = tampilkan tulisan instruksi di layar. Default: instruksi hanya lewat suara */
@@ -595,14 +598,14 @@ function startM(i){cur=i;var l=i/3|0;if(i%3==0&&SV.sl<l+1)story(LS[l],function()
 function card(i){var M=MS[i],n=pd(i+1);
   modal('<small>Misi '+(i%3+1)+' dari 3</small><div class="cim"></div><h3>'+M.t+'</h3><p>'+M.s+'</p><p class="in ins">'+M.n+'</p>'+dm(M.e)+'<button class="sy" id="sy" aria-label="Ulang">🔊</button><br>',"Mulai!",play);
   $(".cim").append(im("angkasa-menunjuk","cimg"));
-  function sy(){var ty=TY[M.e]||M.e,tail=function(){voice("p-mulai")},tt=function(){SV.tt=SV.tt||{};if(!SV.tt[ty]){SV.tt[ty]=1;save();voice("t-"+ty,tail,tail)}else tail()},ins=function(){voice("m"+n,tt,tt)};voice("n-m"+n,ins,ins)}
+  function sy(){var ty=TY[M.e]||M.e,tail=function(){voice("p-mulai")},tt=function(){SV.tt=SV.tt||{};if(!SV.tt[ty]){SV.tt[ty]=1;save();voice("t-"+ty,tail,tail)}else tail()},ins=function(){voice("i"+n,tt,tt)};voice("n-m"+n,ins,ins)}
   $("#sy").onclick=sy;$("#dm").onclick=function(){voice("t-"+(TY[M.e]||M.e))};sy()}
 function play(){fails=0;run(cur>=SV.done)}
 function acts(){var a=$("#acts");if(a.firstChild)return;var r=el("button","opt cb-y","🔄 Coba lagi"),s=el("button","opt cb-p","Lanjut ⏭");a.append(r,s);r.onclick=function(){run(0)};s.onclick=function(){if(fin)return;fin=1;stopAll();done(1)}}
 function run(intro){var M=MS[cur],n=pd(cur+1),l=(cur/3|0)+1;stopAll();stopV();fin=0;$("#mt").textContent=M.t;var b=$("#box");b.innerHTML="";b.className="";if(!fails)$("#acts").innerHTML="";scr("play");
   function go(){ENG[M.e](b,M.c,function(){if(fin)return;fin=1;stopAll();done(0)},function(){if(fin)return;fails++;blip([220,170]);
     var pc=(fails==1&&M.e!="exam"&&!M.noskip)?function(){voice("p-coba")}:null;voice(fails%2?"no-m"+n:"grom-l"+l+"-no",pc,pc);toast(fails==2?"💡 "+M.h:M.b);if(M.e!="exam"){if(!M.noskip)acts();if(fails>=2)b.classList.add("help")}})}
-  if(intro&&M.e!="exam")demoOv(b,M.e,"m"+n,go);else go()}
+  if(intro&&M.e!="exam")demoOv(b,M.e,"i"+n,go);else go()}
 function done(sk){var M=MS[cur],n=pd(cur+1),first=cur==SV.done,l=(cur/3|0)+1;
   if(first){SV.done++;SV.pts+=sk?5:10;save()}blip([523,659,784,1047]);
   modal('<div class="cim"></div><p>'+M.g+'</p>'+(M.e=="exam"?'<div class="stars">'+"⭐".repeat(window.XS||3)+"</div>":"")+'<div class="gk"><span class="gi"></span><p>'+GOK[l-1]+'</p></div><p class="in">'+(first?(sk?"+5 poin":"+10 poin misi!"):"Misi diulang.")+'</p>',cur<14?"Lanjut":"Selesai",function(){after(first)});
@@ -622,7 +625,7 @@ function gift(){var S=$("#gift");scr("gift");S.innerHTML='<div class="rays"></di
   $("#pr").onclick=function(){$("#cn").textContent=$("#nm").value.trim()||"Kapten Galaksi";var c=$("#cbd");c.innerHTML="";c.append(im("badge-penjaga-galaksi","cbi"));window.print()}}
 $("#bk1").onclick=function(){if($("#pnl").classList.contains("on"))return closeP();stopV();location.href=CFG.BACK};
 $("#bk2").onclick=function(){blip([523]);stopAll();stopV();levels()};
-$("#hintb").textContent="🔊";$("#hintb").onclick=function(){voice("m"+pd(cur+1))};
+$("#hintb").textContent="🔊";$("#hintb").onclick=function(){voice("i"+pd(cur+1))};
 $("#stage").classList.toggle("noin",!CFG.TEKS&&!muted);
 (function(){var bgp=$("#abg");bgp.append(im("peta","sbg"))})();
 /* ===== MESIN UJIAN AKHIR KAPTEN (3 ronde, tanpa hati) ===== */
@@ -670,16 +673,33 @@ function cek(){var im_=["latar-pembuka","latar-level1","latar-level2","latar-lev
   for(i=1;i<=3;i++)au.push("n-intro-"+i,"ak-r"+i,"ak-hit"+i,"ak-no"+i);
   au.push("n-end-1","n-end-2");for(i=1;i<=4;i++)au.push("s-intro-"+i);for(i=1;i<=5;i++)au.push("s-end-"+i);
   for(i=1;i<=5;i++)for(j=1;j<=(i==5?4:3);j++)au.push("s-l"+i+"-"+j);
-  for(i=1;i<=15;i++){var n=pd(i);au.push("m"+n,"n-m"+n,"ok-m"+n,"no-m"+n)}
+  for(i=1;i<=15;i++){var n=pd(i);au.push("i"+n,"n-m"+n,"ok-m"+n,"no-m"+n)}
   function hit(u){return fetch(u,{method:"HEAD"}).then(function(r){return r.ok}).catch(function(){return false})}
   var miss=[],p=Promise.resolve();
   im_.forEach(function(n){p=p.then(function(){return hit(CFG.G+n+".webp")}).then(function(a){return a||hit(CFG.G+n+".png")}).then(function(a){return a||hit(CFG.G+n+".jpg")}).then(function(a){if(!a)miss.push("assets/"+n+(/^(kristal|puzzle)/.test(n)?" (opsional)":""))})});
   au.forEach(function(n){p=p.then(function(){return hit(CFG.A+n+".mp3")}).then(function(a){if(!a)miss.push("audio/"+n+".mp3")})});
   p.then(function(){var d=el("div","","");d.id="cek";d.innerHTML="<b>Cek file Galaksi 6</b><br>"+(miss.length?"Belum ada ("+miss.length+"):<br>"+miss.join("<br>"):"Semua file lengkap ✅");document.body.append(d)})}
+/* ===== INSTRUKSI CARA MENGERJAKAN (klip iXX; ini juga teks suara bawaannya) ===== */
+var INS=["Pegang satu benda dengan jarimu, geser ke kotak yang bentuknya sama, lalu lepaskan. Ayo rapikan semuanya!",
+"Pegang satu bagian mesin, geser ke tempat yang bentuknya sama, lalu lepaskan. Kalau pas, bagiannya akan menempel.",
+"Lihat gambar-gambar yang berurutan. Ada satu kotak kosong di ujung. Pilih gambar yang cocok untuk mengisi kotak kosong itu, lalu ketuk.",
+"Batu akan jatuh dari atas. Ketuk jalur yang kosong supaya Angkasa pindah ke sana dan tidak menabrak batu. Lewati semua batu ya!",
+"Kristal dan tempat sampah akan jatuh. Ketuk kristal yang bersinar untuk mengambilnya. Jangan ketuk tempat sampah!",
+"Ada beberapa kartu. Lihat baik-baik, ada satu kartu yang menyimpan jejak kaki. Lalu semua kartu akan menutup. Ketuk kartu tempat jejak kaki tadi!",
+"Ada banyak tempat sembunyi. Ketuk satu tempat untuk membukanya dan cari monster kecil. Temukan monster kecilnya tiga kali!",
+"Ada tiga kotak: kotak makanan, kotak mainan, dan kotak pakaian. Pegang satu barang, geser ke kotak yang cocok, lalu lepaskan.",
+"Ketuk satu kartu untuk membukanya, lalu ketuk kartu yang lain. Kalau gambarnya sama, kartunya tetap terbuka. Kalau beda, kartunya menutup lagi. Cari semua pasangan!",
+"Tekan dan tahan tombol hijau untuk berjalan maju. Kalau lampu kuning menyala, itu tanda penjaga mau melihat, jadi siap-siap berhenti. Kalau lampu merah menyala, lepaskan tombolnya dan diam. Kalau penjaga sudah tidak melihat, tahan tombol hijau lagi.",
+"Ada titik bergambar petir, lalu titik bernomor satu, dua, dan seterusnya sampai tombol di ujung. Letakkan jarimu di petir, lalu geser mengikuti nomor sampai ke ujung. Jangan lepaskan jarimu.",
+"Lihat gambar barang di bagian atas. Cari barang yang sama di bawah, lalu ketuk. Ada delapan barang yang harus kamu temukan.",
+"Bola merah akan datang dari atas. Ketuk jalur yang aman supaya Angkasa pindah ke sana dan tidak terkena bola merah. Hindari semua bola!",
+"Lihat kotak-kotak berwarna ini. Warnanya berurutan, dari satu warna ke warna berikutnya. Ada satu kotak kosong. Pilih warna yang pas untuk melengkapinya, lalu ketuk.",
+"Ketuk perisai di jalur yang ditembak, ingat urutan kristal yang menyala lalu ketuk sesuai urutan, dan seret bola energi ke kristal yang bersinar."];
+INS.forEach(function(t,i){MS[i].n=t});
 /* ===== TEKS SUARA BAWAAN ===== */
 var GNO=["Hehe, masih berantakan!","Hahaha, kamu ketinggalan!","Hihi, monsternya sembunyi lagi!","Penjagaku melihat kamu!","Coba lagi kalau berani!"];
 (function(){var T=TXT;function add(L){L.forEach(function(s){T[s[0]]=s[3]})}add(INTRO);LS.forEach(add);add(END);
-  MS.forEach(function(M,i){var n=pd(i+1);T["n-m"+n]=M.s;T["m"+n]=M.n;T["ok-m"+n]=M.g;T["no-m"+n]=M.b});
+  MS.forEach(function(M,i){var n=pd(i+1);T["n-m"+n]=M.s;T["i"+n]=M.n;T["ok-m"+n]=M.g;T["no-m"+n]=M.b});
   KR.forEach(function(k,i){T["kr-"+(i+1)]=k});GOK.forEach(function(k,i){T["grom-l"+(i+1)+"-ok"]=k});GNO.forEach(function(k,i){T["grom-l"+(i+1)+"-no"]=k});
   var X={"n-peta":"Ini peta perjalananmu. Ikuti jejak Grom dari planet ke planet. Satu planet, satu kristal!",
    "n-badge":"Selamat, Kapten! Kamu berhasil menyelamatkan galaksi. Mulai hari ini, kamu resmi menjadi Penjaga Galaksi!",
