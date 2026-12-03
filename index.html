@@ -183,17 +183,11 @@ document.addEventListener("visibilitychange",function(){if(!ac)return;if(documen
 function show(id){if(cur){var o=document.getElementById(cur);o.classList.remove("vis");(function(x){setTimeout(function(){if(cur!=x.id)x.classList.remove("show")},450)})(o)}
   var n=document.getElementById(id);n.classList.add("show");requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.add("vis")})});
   cur=id;clearTimeout(idle);if(ac)music(id=="welcome"?"welcome":"menu");
-  if(id=="menu"){stars();voice(VOICE.menu,function(){idle=setTimeout(function(){if(cur=="menu"&&!busy)voice(VOICE.petunjuk)},GAP_PETUNJUK)})}}
+if(id=="menu"){voice(VOICE.menu,function(){idle=setTimeout(function(){if(cur=="menu"&&!busy)voice(VOICE.petunjuk)},GAP_PETUNJUK)})}}
 $("#say").onclick=function(e){e.stopPropagation();initAudio();heard=1;sapa()};
 $("#start").onclick=function(){initAudio();blip(784);show("menu")};
 $("#back").onclick=function(){blip(523);stopVoice();show("welcome")};
 
-/* ===== Dompet bintang (jumlah bintang dari Learning World) ===== */
-function stars(){var n=0;try{var o=JSON.parse(localStorage.getItem("gpa-learn"))||{};for(var k in o)n+=+o[k]||0}catch(e){}$("#wn").textContent=n;return n}
-$("#wallet").onclick=function(){initAudio();blip(880);var n=stars();
-  $("#pt").textContent=n?"Kamu punya "+n+" bintang! Setiap kali kamu belajar dan berhasil, bintangnya masuk ke dompet ini. Kumpulkan bintang untuk membuka petualangan baru!":"Dompetmu masih kosong. Ayo belajar di Dunia Belajar untuk mengumpulkan bintang!";
-  $("#pop").classList.add("on");clearTimeout(idle);voice(n?VOICE.dompet:VOICE.dompetkosong)};
-$("#pok").onclick=function(){blip(660);stopVoice();$("#pop").classList.remove("on")};
 
 /* ===== Gerbang: membesar dulu sampai narasi selesai, baru masuk ===== */
 function resetZoom(){busy=0;goNow=null;$("#mbody").classList.remove("zm");document.querySelectorAll(".gate").forEach(function(g){g.classList.remove("zoom");g.style.transform=""})}
