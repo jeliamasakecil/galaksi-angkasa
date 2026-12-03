@@ -226,6 +226,9 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .pt.q{background:#0008;outline:3px dashed #FFD36B;outline-offset:-6px;color:#FFD36B;animation:pl 1.2s infinite}
 .pcs{width:24vw;max-width:98px;padding:0;border:3px solid #fff;border-radius:14px;overflow:hidden;background:none}.pcs .pt{font-size:26px}.pcs.good{border-color:#8FE3CE}
 
+.mim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:0}
+.mn b,.mn small{z-index:2}
+.mn small{text-shadow:0 1px 4px #000,0 0 6px #000}
 </style>
 </head>
 <body>
@@ -588,6 +591,7 @@ function closeP(){$("#pnl").classList.remove("on")}
 function openP(l){var P=$("#pnl"),h='<div class="pbox"><div class="bigp" style="--c1:'+LC[l][0]+';--c2:'+LC[l][1]+'"><b>'+(l+1)+'</b></div><h2>Level '+(l+1)+'<br>'+LV[l]+'</h2><div class="lr">';
   for(var m=0;m<3;m++){var i=l*3+m,k=i<SV.done?"ok":(i==SV.done||UJI)?"cu":"lk";h+='<button class="mn '+k+'" data-i="'+i+'" aria-label="Misi '+(m+1)+'"><b>'+(k=="ok"?"✅":k=="cu"?"🔓":"🔒")+'</b><span>'+IC[MS[i].e]+'</span><small>'+(m+1)+'</small></button>'}
   P.innerHTML=h+'</div><button class="cb" id="cbk" aria-label="Dengar cerita level ini">📖</button></div>';P.classList.add("on");if(SV.sl>l)voice("ajak-misi");$(".bigp",P).append(im("planet-l"+(l+1),"pim"));
+                  P.querySelectorAll(".mn").forEach(function(b){var g=im("misi-"+pd(+b.dataset.i+1),"mim");g.onload=function(){var s=b.querySelector("span");if(s)s.style.display="none"};b.append(g)});
   P.querySelectorAll(".mn").forEach(function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.i;if(i>SV.done&&!UJI){blip([220]);voice("a-planet-kunci");toast("Selesaikan misi sebelumnya dulu, ya!")}else{closeP();startM(i)}}});
   $("#cbk").onclick=function(e){e.stopPropagation();closeP();story(LS[l],function(){levels();openP(l)})};
   P.onclick=function(e){if(e.target==P||e.target.className=="pbox")closeP()}}
