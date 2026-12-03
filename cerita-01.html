@@ -52,9 +52,9 @@ html,body{height:100%;overflow:hidden;background:linear-gradient(160deg,var(--in
 const CFG={
  ASSETS:"assets/", AUDIO:"audio/", BACK:"storybook.html", NO:1,
  BG:"story-bg", COVER:"story-01",
- RATIO:"4/3",                 /* bentuk gambar halaman, samakan dengan gambar Anda */
- SIGNAL:{x:72,y:30,r:12},     /* posisi lampu merah di gambar c01-p3: x,y dalam persen, r = radius */
- WAIT:55                      /* kalau audio belum ada: lama tunggu per huruf (ms) */
+ RATIO:"4/3",
+ SIGNAL:{x:72,y:30,r:12},
+ WAIT:55
 };
 const C="c"+String(CFG.NO).padStart(2,"0");
 const TITLE="Kereta yang Tidak Mau Berangkat";
@@ -62,15 +62,25 @@ const INTRO="Cerita satu: Kereta yang Tidak Mau Berangkat.";
 const INS="Ketuk jawaban yang menurutmu paling tepat.";
 const BANTU="Lihat yang menyala itu. Ketuk yang itu ya.";
 const END=["Ketika sesuatu tidak berjalan sesuai harapan, kita perlu mencari tahu apa penyebabnya sebelum bertindak.","Hebat! Kamu sudah selesai membaca cerita ini. Kamu dapat bintang!"];
-/* Isi halaman: img = nama gambar, em = emoji pengganti, s = kalimat (urutan = nomor audio) */
+
+/*
+  s = teks lengkap yang tampil di layar.
+  audio = nama file MP3 untuk setiap kalimat. Jika satu kalimat perlu
+  dua intonasi, masukkan dua nama file dalam satu array.
+  Contoh: audio:[...,["c01-b1-05","c01-b1-05a"],...]
+*/
 const P=[
- {img:"c01-p1",em:"🚂",s:["Pagi itu, Nara akan pergi ke Kota Pelangi bersama Ibu.","Mereka naik kereta biru bernama Kiko.","Penumpang sudah duduk.","Masinis sudah siap.","Tuut! Peluit kereta berbunyi.","Namun, Kiko tidak juga berangkat."]},
- {img:"c01-p2",em:"🔧",s:["Pak Danu, sang masinis, memeriksa mesin kereta.","“Mesinnya baik-baik saja,” katanya.","Ia mencoba menjalankan kereta lagi.","Tetapi Kiko tetap diam.","“Kenapa keretanya tidak mau berangkat?” tanya Nara."]},
- {img:"c01-p3",em:"🚦",s:["Nara melihat ke luar jendela.","Di kejauhan, ia melihat lampu sinyal berwarna merah.","“Pak Danu, lihat! Lampunya merah!” seru Nara.","Pak Danu melihat ke arah lampu itu.","Ia lalu mengambil teropong."]},
- {img:"c01-p4",em:"🦆",s:["Dengan teropongnya, Pak Danu melihat sekelompok bebek sedang menyeberangi rel.","Ada induk bebek dan beberapa anaknya yang kecil.","“Oh, pantas saja kita belum boleh berangkat!” kata Pak Danu.","Nara tersenyum.","Ternyata, kereta harus menunggu sampai semua bebek selesai menyeberang."]},
- {img:"c01-p5",em:"🟢",s:["Tak lama kemudian, semua bebek berhasil menyeberang dengan selamat.","Lampu sinyal berubah menjadi hijau.","Pak Danu tersenyum.","“Sekarang kita bisa berangkat!”","Tuut! Kiko mulai berjalan.","Nara senang sekali.","Untung mereka mencari tahu dulu penyebabnya.","Kalau terburu-buru, bisa saja terjadi sesuatu yang berbahaya."]}
+ {img:"c01-p1",em:"🚂",s:["Pagi itu, Nara akan pergi ke Kota Pelangi bersama Ibu.","Mereka naik kereta biru bernama Kiko.","Penumpang sudah duduk.","Masinis sudah siap.","Tuut! Peluit kereta berbunyi.","Namun, Kiko tidak juga berangkat."],
+  audio:[["c01-b1-01"],["c01-b1-02"],["c01-b1-03"],["c01-b1-04"],["c01-b1-05","c01-b1-05a"],["c01-b1-06"]]},
+ {img:"c01-p2",em:"🔧",s:["Pak Danu, sang masinis, memeriksa mesin kereta.","“Mesinnya baik-baik saja,” katanya.","Ia mencoba menjalankan kereta lagi.","Tetapi Kiko tetap diam.","“Kenapa keretanya tidak mau berangkat?” tanya Nara."],
+  audio:[["c01-b2-01"],["c01-b2-02","c01-b2-02a"],["c01-b2-03"],["c01-b2-04"],["c01-b2-05","c01-b2-05a"]]},
+ {img:"c01-p3",em:"🚦",s:["Nara melihat ke luar jendela.","Di kejauhan, ia melihat lampu sinyal berwarna merah.","“Pak Danu, lihat! Lampunya merah!” seru Nara.","Pak Danu melihat ke arah lampu itu.","Ia lalu mengambil teropong."],
+  audio:[["c01-b3-01"],["c01-b3-02"],["c01-b3-03","c01-b3-03a"],["c01-b3-04"],["c01-b3-05"]]},
+ {img:"c01-p4",em:"🦆",s:["Dengan teropongnya, Pak Danu melihat sekelompok bebek sedang menyeberangi rel.","Ada induk bebek dan beberapa anaknya yang kecil.","“Oh, pantas saja kita belum boleh berangkat!” kata Pak Danu.","Nara tersenyum.","Ternyata, kereta harus menunggu sampai semua bebek selesai menyeberang."],
+  audio:[["c01-b4-01","c01-b4-01a"],["c01-b4-02"],["c01-b4-03","c01-b4-03a"],["c01-b4-04"],["c01-b4-05"]]},
+ {img:"c01-p5",em:"🟢",s:["Tak lama kemudian, semua bebek berhasil menyeberang dengan selamat.","Lampu sinyal berubah menjadi hijau.","Pak Danu tersenyum.","“Sekarang kita bisa berangkat!”","Tuuuuut! Kiko mulai berjalan.","Nara senang sekali.","Untung mereka mencari tahu dulu penyebabnya.","Kalau terburu-buru, bisa saja terjadi sesuatu yang berbahaya."],
+  audio:[["c01-b5-01"],["c01-b5-02"],["c01-b5-03"],["c01-b5-04"],["c01-b5-05","c01-b5-05a"],["c01-b5-06"],["c01-b5-07"],["c01-b5-08"]]}
 ];
-/* Interaksi: after = muncul setelah halaman ke-; ok = nomor jawaban benar (0=A,1=B,2=C); f = penjelasan tiap jawaban */
 const IX=[
  {type:"pick",after:2,n:"-i1",q:"Menurutmu, apa yang sebaiknya dilakukan Pak Danu?",ok:1,
   o:[["💨","Memaksa kereta berjalan."],["🔍","Mencari tahu penyebabnya."],["🏠","Langsung pulang."]],
@@ -94,7 +104,21 @@ function play(name,txt,cb){
  if(muted()){wait();return}
  const a=new Audio(CFG.AUDIO+name+".mp3");au=a;a.onended=end;a.onerror=wait;a.play().catch(wait);
 }
-function seq(a,each,done){let i=0;(function nx(){if(i>=a.length)return done&&done();const x=a[i++];each&&each(x,i-1);play(x.n,x.t,nx)})()}
+/* Memutar satu atau beberapa MP3 secara berurutan untuk satu kalimat. */
+function seq(a,each,done){
+ let i=0;
+ (function nx(){
+  if(i>=a.length)return done&&done();
+  const x=a[i++];each&&each(x,i-1);
+  const files=Array.isArray(x.n)?x.n:[x.n];
+  let j=0;
+  (function nextAudio(){
+   if(j>=files.length)return nx();
+   const name=files[j++];
+   play(name,"",nextAudio);
+  })();
+ })();
+}
 function mk(label,fn,pulse,alt){const b=document.createElement("button");b.className="btn"+(pulse?" pulse":"")+(alt?" alt":"");b.textContent=label;b.onclick=fn;return b}
 function stage(name,em){const s=document.createElement("div");s.className="stage";s.style.setProperty("--r",CFG.RATIO);s.innerHTML='<div class="em">'+em+'</div><img class="pg" alt="">';pic(s.querySelector("img"),name);return s}
 function box(h){const d=document.createElement("div");d.className="tx";d.innerHTML=h;return d}
@@ -114,7 +138,7 @@ function page(p){
  stop();app.innerHTML="";
  const d=P[p-1],st=stage(d.img,d.em),tx=box(d.s.map(x=>"<span>"+x+"</span>").join(" "));
  const row=document.createElement("div");row.className="row";app.append(st,tx,row);
- const sp=[...tx.children],items=d.s.map((t,i)=>({n:C+"-b"+p+"-"+pad(i+1),t}));
+ const sp=[...tx.children],items=d.s.map((t,i)=>({n:d.audio?.[i]||[C+"-b"+p+"-"+pad(i+1)],t}));
  const fin=()=>p<5?page(p+1):end();
  const run=()=>{stop();row.innerHTML="";sp.forEach(s=>s.classList.remove("on"));
   seq(items,(x,i)=>sp.forEach((s,j)=>s.classList.toggle("on",j===i)),()=>{
@@ -188,14 +212,16 @@ function end(){
   row.append(mk("🔁 Baca lagi",intro,0,1),mk("Ke rak buku ▶",()=>{location.href=CFG.BACK},1));
  });
 }
+/* Cek audio dan gambar. Termasuk semua MP3 sambungan berakhiran a. */
 intro();
-/* ===== MODE CEK: cerita-01.html?cek=1 ===== */
 if(/cek=1/.test(location.search)){
  const hit=async u=>{try{return(await fetch(u,{method:"HEAD"})).ok}catch(e){return false}};
  (async()=>{
   const im=[CFG.BG,CFG.COVER,...P.map(p=>p.img),"angkasa-gembira","angkasa-sedih","angkasa-bangga"];
   const au=[C+"-b0-01",C+"-ins-pilih",C+"-bantu",C+"-end-01",C+"-end-02"];
-  P.forEach((p,i)=>p.s.forEach((_,j)=>au.push(C+"-b"+(i+1)+"-"+pad(j+1))));
+  P.forEach((p,i)=>{
+   p.audio.forEach(group=>group.forEach(n=>au.push(n)));
+  });
   IX.forEach(I=>{au.push(C+I.n);if(I.type==="pick")"abc".split("").forEach(l=>au.push(C+I.n+"-o"+l,C+I.n+"-f"+l));else au.push(C+I.n+"-fb",C+I.n+"-fx")});
   const miss=[];
   for(const n of im){let ok=false;for(const x of EX)if(await hit(CFG.ASSETS+n+"."+x)){ok=true;break}if(!ok)miss.push("assets/"+n+" (.webp/.png/.jpg)")}
