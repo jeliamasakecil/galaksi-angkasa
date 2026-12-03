@@ -734,11 +734,19 @@ var GNO=["Hehe, masih berantakan!","Hahaha, kamu ketinggalan!","Hihi, monsternya
 /* ===== MULAI ===== */
 if(/reset=1/.test(location.search)){SV={done:0,pts:0,sl:0,cs:0};save()}
 if(/cek=1/.test(location.search))cek();
-/* Layar "Ketuk untuk mulai": ketukan pertama ini membuka kunci suara di iPhone */
-var startBtn=el("button","opt cb-y","▶ Ketuk untuk mulai");
-startBtn.style.cssText="position:absolute;inset:0;z-index:60;width:100%;min-height:0;border-radius:0;background:#0c0e2b;color:#FFD36B;font-size:32px;box-shadow:none";
+/* Layar mulai: latar peta + tangan menunjuk, tanpa tulisan */
+var ks=document.createElement("style");
+ks.textContent="@keyframes tapjari{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-26px) scale(.88)}}";
+document.head.append(ks);
+var startBtn=el("button","","");
+startBtn.setAttribute("aria-label","Mulai");
+startBtn.style.cssText="position:absolute;inset:0;z-index:60;width:100%;border:0;padding:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#4a3d93,#303477 40%,#14163f)";
+startBtn.append(im(["latar-rasi","peta"],"sbg"));
+var jari=el("span","","👆");
+jari.style.cssText="position:absolute;left:50%;top:50%;font-size:120px;line-height:1;filter:drop-shadow(0 10px 14px #000a);animation:tapjari 1.1s ease-in-out infinite";
+startBtn.append(jari);
 $("#stage").append(startBtn);
-startBtn.onclick=function(){startBtn.remove();unlockTTS();
+startBtn.onclick=function(){blip([523,659,784]);startBtn.remove();unlockTTS();
   if(SV.done==0&&!SV.intro)story(INTRO,function(){SV.intro=1;save();levels(1)});else levels(1)};
 </script>
 </body>
