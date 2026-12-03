@@ -544,7 +544,7 @@ var TXT={};
 /* SUARA BAWAAN: kalau file mp3 belum ada, teksnya dibacakan suara HP (Bahasa Indonesia). Kalau mp3 sudah diunggah, mp3 yang dipakai. TTS:false untuk mematikan */
 CFG.TTS=true;
 function speak(n,cb){var t=TXT[n],S=window.speechSynthesis;if(!CFG.TTS||!t||!S||muted)return 0;var V=S.getVoices(),iv=V.filter(function(v){return/^id/i.test(v.lang)})[0];if(V.length&&!iv)return 0;
-  try{S.cancel();var u=new SpeechSynthesisUtterance(t),dn=0;u.lang="id-ID";if(iv)u.voice=iv;u.rate=1.5;u.pitch=1.1;u.onend=u.onerror=function(){if(!dn){dn=1;cb&&cb()}};S.speak(u);return 1}catch(e){return 0}}
+  try{S.cancel();var u=new SpeechSynthesisUtterance(t),dn=0;u.lang="id-ID";if(iv)u.voice=iv;u.rate=1.15;u.pitch=1.1;u.onend=u.onerror=function(){if(!dn){dn=1;cb&&cb()}};S.speak(u);return 1}catch(e){return 0}}
 function voice(n,done,miss,ms){stopV();var my=vt,f=0,sp=0;
   function d(){if(!f&&vt==my){f=1;done&&done()}}function m(){if(f||vt!=my||sp)return;sp=1;if(speak(n,d))return;f=1;miss&&miss()}
   if(muted){if(done)setTimeout(d,ms||1500);return}
